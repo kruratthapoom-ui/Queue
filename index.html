@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#f7f9ff">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>document.documentElement.dataset.theme="light";</script>
@@ -27,7 +27,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden}
+html,body{height:100%;margin:0;overflow:hidden;touch-action:pan-y;-ms-touch-action:pan-y}
 body{
   background:
     radial-gradient(ellipse at 8% 0%,var(--glow1) 0,transparent 38%),
@@ -49,7 +49,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
-/* ส่วนหัวด้านบน: กลืนกับพื้นหลังหน้าแรก/หน้าสร้างห้องแบบไร้รอยต่อ */
+/* ส่วนหัวด้านบน */
 .top{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:10px clamp(16px,2.4vw,30px);flex-shrink:0;min-height:66px;
@@ -77,16 +77,27 @@ body.admin-room .top{display:none}
 .brand-text strong{font-size:18px}
 .brand-text small{color:var(--muted);font-size:13px;font-weight:600}
 
+/* ปุ่ม + ลูกเล่นยกตัวขึ้นเวลากด */
 .btn{
   min-height:46px;padding:10px 16px;border-radius:13px;
   background:linear-gradient(180deg,var(--panel),var(--panel2));
   border:1px solid var(--line);font-weight:700;white-space:nowrap;
   box-shadow:0 3px 0 rgba(55,70,115,.08),0 6px 14px rgba(55,70,115,.06);
-  transition:transform .14s ease,filter .14s ease,box-shadow .14s ease;
+  transition:transform .16s cubic-bezier(.22,1,.36,1),filter .16s ease,box-shadow .16s cubic-bezier(.22,1,.36,1);
 }
-.btn:active:not(:disabled){transform:translateY(2px) scale(.98)}
+.btn:hover:not(:disabled){
+  transform:translateY(-2px);
+  box-shadow:0 6px 0 rgba(55,70,115,.09),0 12px 22px rgba(55,70,115,.12);
+}
+.btn:active:not(:disabled){
+  transform:translateY(-5px) scale(1.03);
+  filter:brightness(1.08);
+  box-shadow:0 12px 26px rgba(117,88,232,.28),0 0 0 2px rgba(137,109,241,.28),inset 0 1px 0 rgba(255,255,255,.45);
+}
 .primary{background:linear-gradient(120deg,#896df1,#568fe9);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(117,88,232,.24)}
+.primary:active:not(:disabled){box-shadow:0 14px 28px rgba(117,88,232,.42),inset 0 1px 0 rgba(255,255,255,.55)}
 .success{background:linear-gradient(125deg,#19b98a,#0b987b);border-color:transparent;color:#fff}
+.success:active:not(:disabled){box-shadow:0 14px 28px rgba(17,155,118,.38),inset 0 1px 0 rgba(255,255,255,.55)}
 .wide{width:100%}
 .big{min-height:56px;font-size:19px}
 
@@ -139,7 +150,8 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(12
 .meta strong,.meta small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta strong{font-size:15px;font-weight:750}
 .meta small{color:var(--muted);font-size:12px}
-.round{width:42px;height:42px;border-radius:50%;flex-shrink:0;font-size:17px;background:var(--panel2);border:1px solid var(--line)}
+.round{width:42px;height:42px;border-radius:50%;flex-shrink:0;font-size:17px;background:var(--panel2);border:1px solid var(--line);transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .16s ease}
+.round:active:not(:disabled){transform:translateY(-4px) scale(1.06);box-shadow:0 10px 22px rgba(117,88,232,.25)}
 .status{padding:3px 14px;font-size:12px;color:var(--green);background:var(--panel)}
 .status:empty{display:none}
 .status.warn{color:var(--warn)}
@@ -152,33 +164,23 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(12
 .panel.active{display:flex}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;flex-shrink:0;min-height:52px}
 .panel-head strong{margin-right:auto;font-size:15px}
-.scroll{flex:1 1 0;min-height:0;overflow-y:auto;padding:0 14px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.scroll{flex:1 1 0;min-height:0;overflow-y:auto;padding:0 14px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .item{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--divider)}
 .item .meta strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
 .num{width:24px;text-align:center;color:var(--muted);font-weight:800;flex-shrink:0}
-.del{width:44px;height:44px;border-radius:12px;background:rgba(223,88,112,.1);color:var(--danger);flex-shrink:0;font-size:18px}
+.del{width:44px;height:44px;border-radius:12px;background:rgba(223,88,112,.1);color:var(--danger);flex-shrink:0;font-size:18px;transition:transform .16s cubic-bezier(.22,1,.36,1)}
+.del:active:not(:disabled){transform:translateY(-4px) scale(1.06)}
 .empty{padding:24px 8px;text-align:center;color:var(--muted)}
 .djbtn.on{background:var(--dj-on);border-color:var(--green)}
 
 /* แถวค้นหาเพลง + ช่องใส่ชื่อย่อขนาดอยู่ในแถวเดียวกัน */
-.searchrow{
-  display:flex;align-items:center;gap:8px;
-  padding:10px 14px;flex-shrink:0;
-}
-#senderInput{
-  flex:0 0 clamp(84px,24vw,148px);min-width:0;min-height:44px;
-  padding:8px 10px;font-size:14px;
-}
-#searchInput{
-  flex:1 1 auto;min-width:0;min-height:44px;
-  padding:8px 12px;font-size:15px;
-}
-#searchBtn{
-  flex:0 0 auto;min-height:44px;padding:8px 14px;font-size:14px;
-}
+.searchrow{display:flex;align-items:center;gap:8px;padding:10px 14px;flex-shrink:0}
+#senderInput{flex:0 0 clamp(84px,24vw,148px);min-width:0;min-height:44px;padding:8px 10px;font-size:14px}
+#searchInput{flex:1 1 auto;min-width:0;min-height:44px;padding:8px 12px;font-size:15px}
+#searchBtn{flex:0 0 auto;min-height:44px;padding:8px 14px;font-size:14px}
 .rules{font-size:13px;color:var(--muted);margin:2px 0 8px}
 
-/* การ์ดแบบ YouTube (ขยายปุ่มเพิ่มเข้าคิวให้ยาวขึ้นทางขวา) */
+/* การ์ดแบบ YouTube */
 .feed-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 11px}
 .feed-heading strong{display:block;font-size:16px;font-weight:850}
 .feed-heading small{display:block;margin-top:2px;color:var(--muted);font-size:12px}
@@ -197,17 +199,18 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(12
   border:1px solid var(--line);border-radius:10px;
   color:var(--purple);background:var(--tabon);
   font-size:12px;font-weight:800;
-  transition:all .16s ease;
+  transition:transform .16s cubic-bezier(.22,1,.36,1),background .16s ease,color .16s ease,box-shadow .16s ease;
 }
-.video-add:hover:not(:disabled){color:#fff;background:var(--purple);border-color:var(--purple)}
+.video-add:hover:not(:disabled){color:#fff;background:var(--purple);border-color:var(--purple);transform:translateY(-2px)}
+.video-add:active:not(:disabled){color:#fff;background:var(--purple);transform:translateY(-4px) scale(1.03);box-shadow:0 10px 20px rgba(117,88,232,.32)}
 .feed-loading{grid-column:1/-1;padding:24px 10px;text-align:center;color:var(--muted);font-size:13px}
 .help{display:grid;gap:10px;padding:14px 0;text-align:center}
 .help a{display:block;text-decoration:none;color:#fff;line-height:28px}
 
-/* หน้า QR ห้อง + ปุ่มผู้ดูแลมุมซ้ายล่าง */
+/* หน้า QR ห้อง: แยกปุ่มคัดลอกลิงก์กับปุ่มผู้ดูแลไม่ให้ซ้อนทับกัน */
 .share{
-  position:relative;align-items:center;justify-content:center;
-  text-align:center;overflow-y:auto;padding:16px 16px 76px;gap:12px;
+  align-items:center;justify-content:center;
+  text-align:center;overflow-y:auto;padding:16px 16px 24px;gap:14px;
 }
 .qrbox{
   background:#fff;border-radius:16px;padding:10px;
@@ -216,14 +219,13 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(12
   box-shadow:0 12px 28px rgba(46,63,105,.1);
 }
 .qrbox img{width:100%;height:100%;display:block}
-.share .btn.wide{max-width:300px}
-.share-admin-wrap{
-  position:absolute;left:14px;bottom:14px;z-index:5;
+.share-actions{
+  width:100%;max-width:340px;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;
 }
-.share-admin-wrap .btn{
-  min-height:42px;padding:7px 14px;font-size:14px;
-  border-radius:12px;
-}
+.share-actions #copyLinkBtn{flex:1 1 200px}
+.share-admin-wrap{flex:0 0 auto}
+.share-admin-wrap .btn{min-height:46px;padding:10px 14px;font-size:14px}
 
 .tabbar{
   position:absolute;z-index:30;left:0;right:0;bottom:0;
@@ -231,9 +233,10 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(12
   padding:0 0 env(safe-area-inset-bottom);
   border-top:1px solid var(--line);background:var(--tabbar);backdrop-filter:blur(20px);
 }
-.tab{background:transparent;min-height:62px;font-size:13px;font-weight:750;color:var(--muted);border-top:3px solid transparent;padding:7px 4px}
+.tab{background:transparent;min-height:62px;font-size:13px;font-weight:750;color:var(--muted);border-top:3px solid transparent;padding:7px 4px;transition:transform .16s cubic-bezier(.22,1,.36,1),color .16s ease,background .16s ease}
 .tab span{display:block;font-size:21px;line-height:1.2}
 .tab.active{color:var(--purple);border-top-color:var(--purple);background:var(--tabon)}
+.tab:active:not(:disabled){transform:translateY(-3px) scale(1.03)}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;background:var(--toast);color:#fff;border:1px solid var(--toast-line);padding:12px 18px;border-radius:14px;display:none;z-index:99;text-align:center;box-shadow:0 10px 30px #0006;pointer-events:none}
 
@@ -244,12 +247,13 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(12
 .row input[type=checkbox]{width:26px;height:26px;min-height:0;flex-shrink:0;accent-color:var(--purple)}
 .sheet .btn{margin-top:10px}
 .themeseg{display:flex;gap:6px}
-.themeseg button{min-height:42px;padding:6px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-weight:700}
+.themeseg button{min-height:42px;padding:6px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-weight:700;transition:transform .16s cubic-bezier(.22,1,.36,1)}
+.themeseg button:active:not(:disabled){transform:translateY(-3px) scale(1.04)}
 .themeseg button.on{background:linear-gradient(110deg,#7c5bff,#3f83f5);border-color:transparent;color:#fff}
 .tvexit{display:none}
 .icon{width:46px;padding:0}
 
-/* ---------- ปรับสำหรับ iPad (600px - 1024px) ---------- */
+/* iPad */
 @media(min-width:600px) and (max-width:1024px){
   .video-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
   .video-info strong{font-size:13px;min-height:36px}
@@ -263,20 +267,12 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(12
   .qrbox{width:min(42vw,260px,34vh)}
 }
 
-/* ---------- ปรับสำหรับ Desktop / คอมพิวเตอร์ (1025px+) ---------- */
+/* Desktop */
 @media(min-width:1025px){
-  #room.active{
-    padding:0 20px calc(70px + env(safe-area-inset-bottom));
-  }
-  .stage{
-    border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;
-    max-height:44vh;overflow:hidden;
-  }
+  #room.active{padding:0 20px calc(70px + env(safe-area-inset-bottom))}
+  .stage{border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;max-height:44vh;overflow:hidden}
   .yt-frame{max-height:35vh}
-  .panels{
-    margin-top:12px;border:1px solid var(--line);border-radius:18px;
-    background:var(--panel);overflow:hidden;
-  }
+  .panels{margin-top:12px;border:1px solid var(--line);border-radius:18px;background:var(--panel);overflow:hidden}
   .searchrow{padding:14px 22px;gap:10px}
   #senderInput{flex:0 0 170px}
   .scroll{padding:0 22px 22px}
@@ -284,17 +280,13 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(12
   .video-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
   .video-info strong{font-size:13.5px;min-height:38px}
   .video-add{min-height:38px;font-size:12.5px}
-  .tabbar{
-    left:20px;right:20px;border:1px solid var(--line);border-bottom:0;
-    border-radius:16px 16px 0 0;
-  }
+  .tabbar{left:20px;right:20px;border:1px solid var(--line);border-bottom:0;border-radius:16px 16px 0 0}
   .tab{min-height:66px;font-size:14.5px}
   .qrbox{width:min(260px,34vh)}
-  .share-admin-wrap{left:22px;bottom:20px}
 }
 
 /* โหมดจอทีวี */
-body.tv .top,body.tv .tabbar,body.tv #searchPanel,body.tv #queuePanel .btn,body.tv .del,body.tv #copyLinkBtn,body.tv .share-admin-wrap{display:none!important}
+body.tv .top,body.tv .tabbar,body.tv #searchPanel,body.tv #queuePanel .btn,body.tv .del,body.tv .share-actions{display:none!important}
 body.tv #room.active{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,26vw,440px);grid-template-rows:auto minmax(0,1fr);padding:0}
 body.tv .stage{grid-column:1;grid-row:1/3;max-height:none;display:flex;flex-direction:column;border:0;border-radius:0}
 body.tv .yt-frame{flex:1;max-height:none;aspect-ratio:auto}
@@ -409,7 +401,6 @@ body.tv .tvexit{display:block;min-height:36px;background:none;color:var(--muted)
             <div class="scroll">
               <div class="rules" id="ruleHint"></div>
 
-              <!-- โหมดแนะนำ -->
               <section id="recommendSection">
                 <div class="feed-heading">
                   <div><strong>เพลงแนะนำ</strong><small>เลือกฟังได้เลย ไม่ต้องค้นหา</small></div>
@@ -420,7 +411,6 @@ body.tv .tvexit{display:block;min-height:36px;background:none;color:var(--muted)
                 </div>
               </section>
 
-              <!-- โหมดผลการค้นหา (แทนที่เพลงแนะนำทันที) -->
               <section id="searchResultsSection" class="hidden">
                 <div class="feed-heading">
                   <div><strong id="searchResultsTitle">ผลการค้นหา</strong><small id="searchResultsSub"></small></div>
@@ -434,11 +424,13 @@ body.tv .tvexit{display:block;min-height:36px;background:none;color:var(--muted)
           <div class="panel share" id="sharePanel">
             <strong>สแกนเพื่อขอเพลง</strong>
             <div class="qrbox" id="qrcode"></div>
-            <button type="button" class="btn wide" id="copyLinkBtn">📋 คัดลอกลิงก์ห้อง</button>
-            <button type="button" class="tvexit" id="tvExitBtn">✕ ออกจากจอทีวี</button>
-            <div class="share-admin-wrap">
-              <button type="button" class="btn" id="adminBtn" aria-label="ผู้ดูแลห้อง">🔑 ผู้ดูแล</button>
+            <div class="share-actions">
+              <button type="button" class="btn" id="copyLinkBtn">📋 คัดลอกลิงก์ห้อง</button>
+              <div class="share-admin-wrap">
+                <button type="button" class="btn" id="adminBtn" aria-label="ผู้ดูแลห้อง">🔑 ผู้ดูแล</button>
+              </div>
             </div>
+            <button type="button" class="tvexit" id="tvExitBtn">✕ ออกจากจอทีวี</button>
           </div>
         </div>
       </div>
@@ -1001,6 +993,16 @@ function applyTheme(mode) {
 }
 document.querySelectorAll("[data-theme-set]").forEach(b => { b.onclick = () => { store.set("qrmusic_theme", b.dataset.themeSet); applyTheme(b.dataset.themeSet); }; });
 applyTheme(store.get("qrmusic_theme") || "light");
+
+/* กัน pinch-zoom บน iOS/Android แต่ยังเลื่อนขึ้น-ลงได้ */
+document.addEventListener("gesturestart", e => e.preventDefault(), { passive: false });
+document.addEventListener("touchmove", e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+let lastTap = 0;
+document.addEventListener("touchend", e => {
+  const now = Date.now();
+  if (now - lastTap <= 300 && !e.target.closest("input,select,textarea")) e.preventDefault();
+  lastTap = now;
+}, { passive: false });
 
 $("brandBtn").onclick = () => showView("home");
 $("goCreateBtn").onclick = () => showView("create");
