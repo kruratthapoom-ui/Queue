@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b14">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>try{if(localStorage.getItem("qrmusic_theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<title>Kru Queue</title>
+<style>
+:root{
+  --bg:#090b14; --panel:#121829; --panel2:#1a2339; --line:#2b3654;
+  --text:#f4f6ff; --muted:#a9b4d0; --purple:#9274ff; --blue:#4e9dff;
+  --green:#37d6a0; --danger:#ff6b82; --warn:#ffc65c;
+  --input:#0b1020; --divider:var(--divider); --tabbar:#0d1222; --tabon:#171f38;
+  --glow1:#211a48; --glow2:#102c50; --g1:#c7baff; --g2:#6cb8ff;
+  --tick-bg:#1b1440; --tick-line:#4a3d8f; --tick-text:#ffe27a;
+  --toast:#27345a; --toast-line:#5a6ca0; --dj-on:#1d6b55; --overlay:#000b;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#f2f4fb; --panel:#ffffff; --panel2:#eceff8; --line:#cfd6e8;
+  --text:#161b2e; --muted:#566280; --purple:#6a4cf0; --blue:#2677e0;
+  --green:#0c9a72; --danger:#d62f4d; --warn:#a96a00;
+  --input:#f7f8fd; --divider:#e1e6f2; --tabbar:#ffffff; --tabon:#eaeefb;
+  --glow1:#e1dafc; --glow2:#d6eafd; --g1:#5b3fe0; --g2:#1f78d6;
+  --tick-bg:#fff6d6; --tick-line:#e3c35a; --tick-text:#7a4b00;
+  --toast:#232c4a; --toast-line:#232c4a; --dj-on:#c9f1e3; --overlay:#0a0f2088;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  background:
+    radial-gradient(ellipse at 15% 0%,var(--glow1) 0,transparent 40%),
+    radial-gradient(ellipse at 90% 10%,var(--glow2) 0,transparent 36%),
+    var(--bg);
+  color:var(--text);
+  font:17px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans Thai",sans-serif;
+}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;touch-action:manipulation}
+button:disabled{opacity:.6;cursor:default}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+
+#app{
+  height:100vh;height:100dvh;display:flex;flex-direction:column;
+  max-width:1200px;margin:0 auto;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;flex-shrink:0;min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;min-width:0;background:none;padding:0;text-align:left}
+.logo{width:42px;height:42px;border-radius:13px;flex-shrink:0;display:grid;place-items:center;font-size:22px;
+  background:linear-gradient(135deg,var(--purple),var(--blue))}
+.brand-text{min-width:0}
+.brand-text strong,.brand-text small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-text small{color:var(--muted);font-size:14px;font-weight:600}
+
+.btn{min-height:48px;padding:10px 16px;border-radius:13px;background:var(--panel2);border:1px solid var(--line);font-weight:700;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.primary{background:linear-gradient(110deg,#7c5bff,#3f83f5);border-color:transparent;color:#fff}
+.success{background:#17a375;border-color:transparent;color:#fff}
+.wide{width:100%}
+.big{min-height:56px;font-size:19px}
+
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.view{display:none;flex:1;min-height:0}
+.view.active{display:flex;flex-direction:column}
+.page{overflow-y:auto;padding:6px 16px 16px;width:100%;max-width:560px;margin:0 auto}
+.page h1{margin:8px 0;font-size:clamp(28px,8vw,44px);line-height:1.2}
+.grad{background:linear-gradient(100deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.steps{display:grid;gap:10px;margin:18px 0}
+.step{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.step .ico{font-size:26px}
+.step small{display:block;color:var(--muted);font-size:15px}
+.field{display:grid;gap:6px;margin:14px 0}
+input{width:100%;min-height:50px;background:var(--input);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:17px;outline:none}
+input:focus{border-color:var(--purple)}
+
+/* ---------- ROOM (มือถือ) ---------- */
+#room.active{display:flex;flex-direction:column}
+.stage{flex-shrink:0}
+.yt-frame{width:100%;aspect-ratio:16/9;min-height:200px;max-height:42vh;background:#000;overflow:hidden}
+.yt-frame iframe,.yt-frame #ytPlayer{width:100%;height:100%;border:0;display:block}
+.yt-loading{height:100%;display:grid;place-items:center;color:var(--muted);padding:12px;text-align:center}
+.nowbar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.cover{width:56px;height:56px;border-radius:11px;flex-shrink:0;overflow:hidden;display:grid;place-items:center;font-size:24px;
+  background:linear-gradient(135deg,#8b63ff,#24a6c9)}
+.cover img{width:100%;height:100%;object-fit:cover}
+.meta{flex:1;min-width:0}
+.meta strong,.meta small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{color:var(--muted);font-size:15px}
+.round{width:52px;height:52px;border-radius:50%;flex-shrink:0;font-size:20px;background:var(--panel2);border:1px solid var(--line)}
+.status{padding:4px 14px;font-size:15px;color:var(--green);background:var(--panel)}
+.status:empty{display:none}
+.status.warn{color:var(--warn)}
+.status.bad{color:var(--danger)}
+.tapplay{display:block;width:calc(100% - 24px);margin:8px 12px}
+
+.panels{flex:1;min-height:0;display:flex;flex-direction:column}
+.panel{display:none;flex:1;min-height:0;flex-direction:column}
+.panel.active{display:flex}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;flex-shrink:0;min-height:60px}
+.scroll{flex:1;min-height:0;overflow-y:auto;padding:0 14px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.item{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--divider)}
+.item .meta strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+.num{width:24px;text-align:center;color:var(--muted);font-weight:800;flex-shrink:0}
+.del{width:48px;height:48px;border-radius:12px;background:var(--panel2);color:var(--danger);flex-shrink:0;font-size:19px}
+.add{flex-shrink:0;padding:8px 13px}
+.empty{padding:22px 8px;text-align:center;color:var(--muted)}
+.searchrow{display:flex;gap:8px;padding:10px 14px;flex-shrink:0}
+.searchrow input{flex:1;min-width:0}
+#senderInput{margin-bottom:4px;min-height:46px}
+.help{display:grid;gap:10px;padding:14px 0;text-align:center}
+.help a{display:block;text-decoration:none;color:#fff;line-height:28px}
+
+.share{align-items:center;text-align:center;overflow-y:auto;padding:12px 14px;gap:10px}
+.qrbox{background:#fff;border-radius:16px;padding:10px;width:min(62vw,230px,30vh);aspect-ratio:1;flex-shrink:0;display:grid;place-items:center;color:#222}
+.qrbox img{width:100%;height:100%;display:block}
+
+.tabbar{display:grid;grid-template-columns:repeat(3,1fr);flex-shrink:0;border-top:1px solid var(--line);background:var(--tabbar)}
+.tab{background:none;min-height:62px;font-size:15px;font-weight:700;color:var(--muted);border-top:3px solid transparent}
+.tab span{display:block;font-size:21px;line-height:1.2}
+.tab.active{color:var(--text);border-top-color:var(--purple);background:var(--tabon)}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));
+  width:max-content;max-width:92vw;background:var(--toast);color:#fff;border:1px solid var(--toast-line);padding:12px 18px;border-radius:14px;
+  display:none;z-index:99;text-align:center;box-shadow:0 10px 30px #000a;pointer-events:none}
+
+/* ---------- หน้าต้อนรับ ---------- */
+.welcome{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:640px;margin:0 auto;padding:8px 18px 18px;text-align:center}
+.welcome h1{margin:auto 0 0;font-size:clamp(44px,13vw,76px);line-height:1.3}
+.welcome p{margin:4px 0;font-size:19px;color:var(--muted)}
+#wave{width:100%;height:34vh;min-height:110px;flex-shrink:1;margin:8px 0 auto;display:block}
+.welcome .btn{margin-top:10px;flex-shrink:0}
+
+/* ---------- วิดีโอ + คิว เป็นผืนเดียวกัน ---------- */
+.stage,#queuePanel{background:var(--panel)}
+#queuePanel .panel-head{gap:8px}
+#queuePanel .panel-head strong{margin-right:auto}
+.djbtn.on{background:var(--dj-on);border-color:var(--green)}
+
+.ticker{overflow:hidden;white-space:nowrap;background:var(--tick-bg);border-top:1px solid var(--tick-line);border-bottom:1px solid var(--tick-line);padding:3px 0;font-weight:700;color:var(--tick-text);text-shadow:0 0 8px #ffb30055}
+.ticker span{display:inline-block;padding-left:100%;animation:run linear infinite}
+@keyframes run{to{transform:translateX(-100%)}}
+
+.rules{font-size:15px;color:var(--muted);padding:2px 0}
+.eq{flex-shrink:0;height:clamp(36px,6vh,54px);padding:4px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.eq canvas{width:100%;height:100%;display:block}
+.themeseg{display:flex;gap:6px}
+.themeseg button{min-height:44px;padding:6px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-weight:700}
+.themeseg button.on{background:linear-gradient(110deg,#7c5bff,#3f83f5);border-color:transparent;color:#fff}
+
+/* ---------- อินโทรสามมิติ + ปุ่มนูน ---------- */
+#intro{position:fixed;inset:0;z-index:300;background:radial-gradient(circle at 50% 45%,#25204d 0,#0b1020 48%,#060811 100%);display:grid;place-items:center;perspective:900px;animation:intro-away .75s ease 1.65s forwards;pointer-events:none}
+.intro-core{width:94px;height:94px;border-radius:28px;display:grid;place-items:center;font-size:48px;color:#fff;background:linear-gradient(145deg,#9b7bff,#287fe8);box-shadow:0 18px 50px #5f52ff66,inset 0 2px 5px #ffffff88;transform-style:preserve-3d;animation:core-float 1.2s ease-in-out infinite alternate}
+.intro-core span{transform:translateZ(22px)}
+.intro-orbit{position:absolute;width:190px;height:190px;border:1px solid #8e83ff99;border-radius:34%;box-shadow:0 0 24px #6b5bff44;transform-style:preserve-3d}
+.orbit-a{animation:orbit-a 2s ease-in-out infinite}.orbit-b{width:230px;height:150px;border-color:#53baff88;animation:orbit-b 2.4s ease-in-out infinite}
+.intro-dots{position:absolute;width:270px;height:270px;animation:spin 5s linear infinite}
+.intro-dots i{position:absolute;left:50%;top:0;width:8px;height:8px;border-radius:50%;background:#8dd8ff;box-shadow:0 0 16px #6cb8ff;animation:dot-pop .8s ease-in-out infinite alternate}
+.intro-dots i:nth-child(2){top:50%;left:100%;animation-delay:.1s}.intro-dots i:nth-child(3){top:100%;left:50%;animation-delay:.2s}.intro-dots i:nth-child(4){top:50%;left:0;animation-delay:.3s}.intro-dots i:nth-child(5){top:15%;left:85%;animation-delay:.4s}.intro-dots i:nth-child(6){top:85%;left:15%;animation-delay:.5s}
+.intro-caption{position:absolute;top:calc(50% + 145px);letter-spacing:.42em;font-size:12px;font-weight:800;color:#c9c4ff;text-shadow:0 0 14px #8d7aff}
+@keyframes core-float{to{transform:translateY(-9px) rotateX(12deg) rotateY(-12deg)}}
+@keyframes orbit-a{to{transform:rotateX(62deg) rotateY(42deg) rotateZ(45deg)}}
+@keyframes orbit-b{to{transform:rotateX(-55deg) rotateY(35deg) rotateZ(-45deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes dot-pop{to{transform:scale(1.8);opacity:.55}}
+@keyframes intro-away{to{opacity:0;visibility:hidden}}
+.welcome-orbit{height:30vh;min-height:115px;max-height:230px;position:relative;display:grid;place-items:center;perspective:700px;margin:10px 0 auto}
+.welcome-orbit span{width:68px;height:68px;border-radius:22px;display:grid;place-items:center;font-size:36px;color:white;background:linear-gradient(145deg,#9274ff,#3c8ff4);box-shadow:0 16px 30px #4734a966,inset 0 2px 4px #ffffff88;animation:core-float 2s ease-in-out infinite alternate}
+.welcome-orbit i{position:absolute;width:150px;height:70px;border:1px solid #8f7cff99;border-radius:50%;transform:rotateX(65deg);animation:orbit-a 5s linear infinite}
+.welcome-orbit i:nth-child(2){width:190px;height:95px;border-color:#4e9dff99;animation:orbit-b 6s linear infinite}.welcome-orbit i:nth-child(3){width:230px;height:120px;border-color:#37d6a077;animation:spin 9s linear infinite}
+button,.btn,.round,.del,.tab,.themeseg button{transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;box-shadow:0 4px 0 #0004,0 7px 14px #0002}
+button:active,.btn:active,.round:active,.del:active,.tab:active,.themeseg button:active{transform:translateY(3px) scale(.98);box-shadow:0 1px 0 #0004,0 2px 5px #0002;filter:brightness(1.12)}
+.btn{box-shadow:0 5px 0 #0004,0 9px 18px #0003,inset 0 1px 0 #ffffff30}
+.btn.primary,.btn.success{box-shadow:0 5px 0 #17102d88,0 10px 22px #0004,inset 0 1px 0 #ffffff55}
+.stage{position:relative}
+.stage-tools{position:absolute;z-index:8;right:12px;top:12px;display:flex;gap:8px}
+.stage-tools .btn{backdrop-filter:blur(12px);background:#11182bd9;border-color:#ffffff35;color:#fff}
+.tab-toggle{position:absolute;z-index:12;right:14px;bottom:12px;width:48px;height:42px;border-radius:13px 13px 4px 4px;background:linear-gradient(145deg,#8e70ff,#347fe8);box-shadow:0 6px 0 #21144f,0 12px 24px #0007;display:grid;place-items:center}
+.tab-toggle span{width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:11px solid white;transition:transform .2s}
+#room.tabs-open .tab-toggle span{transform:rotate(180deg)}
+.tabbar{display:none;position:absolute;z-index:11;right:14px;bottom:62px;width:min(320px,calc(100% - 28px));grid-template-columns:1fr;gap:6px;padding:9px;border:1px solid var(--line);border-radius:16px;background:var(--tabbar);box-shadow:0 18px 38px #0008}
+.tab{border:1px solid var(--line);border-radius:12px;min-height:52px;text-align:left;padding:6px 14px}
+.tab span{display:inline-block;margin-right:8px}
+#room.tabs-open .tabbar{display:grid}
+body.admin-room .top{display:none}
+body.admin-room #room.active{display:flex;flex-direction:column;gap:10px;padding:10px 14px}
+body.admin-room #room.active .stage{flex:1 1 auto;min-height:260px;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+body.admin-room #room.active .yt-frame{max-height:none;aspect-ratio:16/9}
+body.admin-room #room.active .panels{display:flex;flex:1 1 220px;min-height:180px}
+body.admin-room #room.active #queuePanel{display:flex;min-height:180px;border:1px solid var(--line);border-radius:16px}
+body.admin-room #room.active .sidecol{display:none}
+@media(min-width:900px){body.admin-room #room.active .stage{width:100%;max-width:1100px;margin:0 auto}body.admin-room #room.active .panels{width:100%;max-width:1100px;margin:0 auto}}
+@media(prefers-reduced-motion:reduce){#intro,.intro-core,.intro-orbit,.intro-dots,.welcome-orbit span,.welcome-orbit i{animation:none!important}#intro{display:none}}
+
+.modal{position:fixed;inset:0;background:var(--overlay);z-index:90;display:flex;align-items:center;justify-content:center;padding:14px}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:20px;width:100%;max-width:460px;max-height:100%;overflow-y:auto;padding:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--divider)}
+.row select{min-height:44px;max-width:55%;background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:6px;font:inherit}
+.row input[type=checkbox]{width:28px;height:28px;min-height:0;flex-shrink:0;accent-color:var(--purple)}
+.sheet .btn{margin-top:10px}
+.tvexit{display:none}
+.icon{width:48px;padding:0}
+
+/* ---------- จอใหญ่ / แท็บเล็ต ---------- */
+@media (min-width:900px){
+  #room.active{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,.7fr);grid-template-rows:auto minmax(0,1fr);gap:0 16px;padding:0 14px 14px}
+  .stage{grid-column:1;grid-row:1;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;overflow:hidden}
+  .yt-frame{max-height:42vh}
+  .panels{display:contents}
+  #queuePanel{display:flex;grid-column:1;grid-row:2;border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px}
+  .sidecol{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  #sharePanel{display:flex;order:-2;flex:0 0 auto;padding:10px 14px;gap:6px;border-bottom:1px solid var(--line)}
+  #sharePanel .btn{min-height:40px;padding:4px 14px}
+  .qrbox{width:min(250px,30vh)}
+  .sidecol .panel.side-on{display:flex}
+  .searchrow{padding:6px 14px}
+  .searchrow input,.searchrow .btn,#senderInput{min-height:42px}
+  .tabbar{display:none}
+  .toast{bottom:24px}
+}
+@media (max-width:899px){
+  .sidecol{display:contents}
+  .qrbox{width:min(74vw,280px,36vh)}
+}
+/* มือถือแนวนอน */
+@media (max-width:899px) and (orientation:landscape) and (max-height:560px){
+  #room.active{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto}
+  .stage{grid-column:1;grid-row:1/3;overflow-y:auto}
+  .yt-frame{max-height:none}
+  .panels{grid-column:2;grid-row:1}
+  .tabbar{grid-column:2;grid-row:2}
+  .tab{min-height:52px}
+  .tab span{display:inline;margin-right:4px}
+}
+/* จอเตี้ย */
+@media (max-height:700px) and (max-width:899px){
+  .top{min-height:52px;padding-top:4px;padding-bottom:4px}
+  .nowbar{padding-top:5px;padding-bottom:5px}
+  .eq{height:34px}
+  .panel-head{min-height:52px;padding-top:2px;padding-bottom:2px}
+  .tab{min-height:54px}
+  .tab span{font-size:18px}
+  .status:not(.warn):not(.bad){display:none}
+  .item .cover{width:46px;height:46px}
+  .step{padding:8px 12px}
+  .steps{gap:7px;margin:10px 0}
+}
+
+/* จอเล็กมาก */
+@media (max-height:600px) and (max-width:899px){
+  body:not(.tv) .ticker{display:none}
+  .searchrow{padding:4px 14px}
+  .searchrow input,.searchrow .btn{min-height:42px}
+}
+
+/* QR บนมือถือย่อ/ขยายตามพื้นที่ที่เหลือ ไม่ต้องเลื่อน */
+@media (max-width:899px){
+  body:not(.tv) #sharePanel{container-type:size;justify-content:flex-start}
+  body:not(.tv) #sharePanel .qrbox{width:min(80cqw,300px,calc(100cqh - 120px))}
+}
+@media (max-width:899px) and (max-height:700px){
+  body:not(.tv) #sharePanel.active{flex-direction:row;justify-content:center;align-items:center}
+  body:not(.tv) #sharePanel>strong{display:none}
+  body:not(.tv) #sharePanel .qrbox{width:min(56cqw,260px,calc(100cqh - 20px))}
+  body:not(.tv) #sharePanel .btn{width:auto;white-space:normal;max-width:38cqw}
+}
+
+/* ---------- โหมดจอทีวี ---------- */
+body.tv .top,body.tv .tabbar,body.tv #searchPanel,body.tv #queuePanel .btn,body.tv .del,body.tv #copyLinkBtn{display:none!important}
+body.tv #app{max-width:none}
+body.tv #room.active{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,26vw,440px);grid-template-rows:auto minmax(0,1fr);gap:0;padding:0}
+body.tv .stage{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;min-height:0;border:0;border-radius:0}
+body.tv .yt-frame{flex:1;min-height:0;max-height:none;aspect-ratio:auto}
+body.tv .nowbar{font-size:clamp(18px,2vw,30px)}
+body.tv .ticker{font-size:clamp(22px,3vw,46px)}
+body.tv .panels{display:contents}
+body.tv .sidecol{display:flex;flex-direction:column;grid-column:2;grid-row:1;border:0;border-radius:0;background:var(--panel)}
+body.tv #sharePanel{display:flex}
+body.tv .qrbox{width:min(22vw,40vh,360px)}
+body.tv #queuePanel{display:flex;grid-column:2;grid-row:2;border:0;border-radius:0}
+body.tv .eq{height:clamp(56px,9vh,110px)}
+body.tv .tvexit{display:block;min-height:36px;background:none;color:var(--muted);font-size:14px}
+
+
+/* ---------- ปรับเมนูแท็บกลับมาอยู่ด้านล่าง + แก้แผงขอเพลง ---------- */
+#room.active{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  overflow:hidden;
+  padding:0 0 calc(66px + env(safe-area-inset-bottom));
+}
+#room.active .stage{
+  flex:0 0 auto;
+  min-height:0;
+  width:100%;
+  border-radius:0;
+}
+#room.active .panels{
+  display:flex !important;
+  flex:1 1 0;
+  min-height:0;
+  flex-direction:column;
+  overflow:hidden;
+}
+#room.active .sidecol{
+  display:contents !important;
+}
+#room.active .panel{
+  display:none;
+  flex:1 1 0;
+  min-height:0;
+  flex-direction:column;
+  overflow:hidden;
+}
+#room.active .panel.active{
+  display:flex !important;
+}
+#room.active .panel .scroll{
+  flex:1 1 0;
+  min-height:0;
+  overflow-y:auto;
+}
+#room.active .tabbar{
+  display:grid !important;
+  position:absolute;
+  z-index:30;
+  left:0;
+  right:0;
+  bottom:0;
+  width:100%;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:0;
+  padding:0 0 env(safe-area-inset-bottom);
+  border-top:1px solid var(--line);
+  border-radius:0;
+  background:var(--tabbar);
+  box-shadow:0 -8px 24px #0003;
+}
+#room.active .tab{
+  min-width:0;
+  min-height:62px;
+  border:0;
+  border-top:3px solid transparent;
+  border-radius:0;
+  text-align:center;
+  padding:7px 4px;
+  background:transparent;
+}
+#room.active .tab span{
+  display:block;
+  margin:0;
+  font-size:21px;
+  line-height:1.2;
+}
+#room.active .tab.active{
+  color:var(--text);
+  border-top-color:var(--purple);
+  background:var(--tabon);
+}
+#room.active .tab-toggle{display:none !important}
+#room.active .stage-tools{top:10px;right:10px}
+#room.active #searchPanel .searchrow{flex-shrink:0}
+#room.active #searchPanel .scroll{padding-bottom:18px}
+#room.active #sharePanel.active{
+  display:flex !important;
+  align-items:center;
+  justify-content:center;
+  overflow-y:auto;
+}
+#room.active #sharePanel .qrbox{width:min(48vw,220px,28vh)}
+#room.active .tab:focus-visible,
+#room.active button:focus-visible,
+button:focus-visible{
+  outline:3px solid var(--g2);
+  outline-offset:3px;
+}
+button:not(:disabled){touch-action:manipulation}
+button:not(:disabled):active{
+  transform:translateY(4px) scale(.965) !important;
+  filter:brightness(1.16) saturate(1.08);
+  box-shadow:0 0 0 #0000, inset 0 3px 7px #0005 !important;
+}
+button:disabled{transform:none !important;filter:none;box-shadow:none !important}
+.btn:not(:disabled):active,
+.round:not(:disabled):active,
+.del:not(:disabled):active,
+.tab:not(:disabled):active,
+.themeseg button:not(:disabled):active{
+  transition-duration:.07s;
+}
+body.admin-room #room.active{
+  display:flex !important;
+  flex-direction:column;
+  gap:0;
+  padding:0 0 calc(66px + env(safe-area-inset-bottom));
+}
+body.admin-room #room.active .stage{
+  flex:0 0 auto;
+  min-height:0;
+  max-height:48vh;
+  margin:0;
+  border:0;
+  border-radius:0;
+}
+body.admin-room #room.active .yt-frame{
+  width:100%;
+  max-height:42vh;
+  aspect-ratio:16/9;
+  min-height:160px;
+}
+body.admin-room #room.active .panels{
+  display:flex !important;
+  flex:1 1 0;
+  min-height:0;
+  width:100%;
+  max-width:none;
+  margin:0;
+}
+body.admin-room #room.active .sidecol{display:contents !important}
+body.admin-room #room.active #queuePanel{
+  display:none;
+  min-height:0;
+  border:0;
+  border-radius:0;
+}
+body.admin-room #room.active #queuePanel.active{display:flex !important}
+body.admin-room #room.active #searchPanel.active,
+body.admin-room #room.active #sharePanel.active{display:flex !important}
+@media(min-width:900px){
+  #room.active{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  #room.active .stage{max-height:48vh}
+  #room.active .yt-frame{max-height:40vh}
+  #room.active .tabbar{max-width:none}
+  #room.active .panel-head{min-height:56px}
+  body.admin-room #room.active .stage{max-height:48vh}
+  body.admin-room #room.active .yt-frame{max-height:40vh}
+}
+@media(max-width:899px){
+  #room.active .stage{max-height:42vh}
+  #room.active .yt-frame{max-height:32vh;min-height:130px}
+  body.admin-room #room.active .stage{max-height:46vh}
+  body.admin-room #room.active .yt-frame{max-height:38vh;min-height:145px}
+}
+@media(prefers-reduced-motion:reduce){
+  button,.btn,.round,.del,.tab,.themeseg button{transition:none !important}
+}
+
+</style>
+</head>
+<body>
+<div id="intro" aria-hidden="true">
+  <div class="intro-orbit orbit-a"></div><div class="intro-orbit orbit-b"></div>
+  <div class="intro-core"><span>♫</span></div>
+  <div class="intro-dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="intro-caption">KRU QUEUE</div>
+</div>
+<div id="app">
+
+<header class="top">
+  <button type="button" class="brand" id="brandBtn">
+    <span class="logo">♫</span>
+    <span class="brand-text">
+      <strong id="headTitle">Kru Queue</strong>
+      <small id="headSub">เลือกเพลง เล่นต่อเนื่อง</small>
+    </span>
+  </button>
+
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="home" class="view active">
+    <div class="welcome">
+      <h1><span class="grad">ยินดีต้อนรับ</span></h1>
+      <p id="welcomeSub">มาเลือกเพลงด้วยกัน</p>
+      <div class="welcome-orbit" aria-hidden="true"><i></i><i></i><i></i><span>♫</span></div>
+      <button type="button" class="btn success wide big hidden" id="enterRoomBtn">🎵 เข้าห้องขอเพลง</button>
+      <button type="button" class="btn primary wide big" id="goCreateBtn">＋ สร้างห้องเพลง</button>
+    </div>
+  </section>
+
+  <!-- CREATE -->
+  <section id="create" class="view">
+    <div class="page">
+      <h1>สร้างห้องใหม่</h1>
+      <div class="field">
+        <label for="roomNameInput">ชื่อห้อง / ชื่อร้าน / ชื่องาน</label>
+        <input id="roomNameInput" maxlength="60" value="Music Room">
+      </div>
+      <div class="field">
+        <label for="adminPinInput">รหัสผู้ดูแลห้อง</label>
+        <input id="adminPinInput" inputmode="numeric" maxlength="12" value="1234">
+      </div>
+      <button type="button" class="btn primary wide big" id="createRoomBtn">เปิดห้องและรับ QR Code</button>
+      <p class="muted">เครื่องที่สร้างห้องจะเป็น <b>เครื่องหลัก</b> ใช้เล่นเพลง ให้เปิดหน้านี้ค้างไว้และอย่าปิดจอ</p>
+    </div>
+  </section>
+
+  <!-- ROOM -->
+  <section id="room" class="view">
+    <div class="stage">
+      <div class="stage-tools">
+        <button type="button" class="btn icon hidden" id="tvBtn" aria-label="โหมดจอทีวี">📺</button>
+        <button type="button" class="btn icon hidden" id="adminBtn" aria-label="ตั้งค่าห้อง">⚙️</button>
+      </div>
+      <button type="button" id="tabToggle" class="tab-toggle" aria-label="แสดงเมนูแท็บ" aria-expanded="false"><span></span></button>
+      <div id="ytWrap" class="yt-frame hidden"><div id="ytPlayer"><div class="yt-loading">กำลังโหลดเครื่องเล่น...</div></div></div>
+      <div class="nowbar">
+        <div class="cover" id="nowCover">♫</div>
+        <div class="meta">
+          <strong id="nowTitle">กำลังเชื่อมต่อ...</strong>
+          <small id="nowSub"></small>
+        </div>
+        <button type="button" class="round hidden" id="playBtn" aria-label="เล่นหรือหยุดชั่วคราว">⏸</button>
+        <button type="button" class="round hidden" id="nextBtn" aria-label="ข้ามเพลง">⏭</button>
+      </div>
+      <button type="button" class="btn success big tapplay hidden" id="tapPlayBtn">▶ แตะเพื่อเริ่มเล่นเพลง</button>
+      <div class="status" id="statusText" role="status"></div>
+      <div class="ticker hidden" id="ticker"><span id="tickerText"></span></div>
+    </div>
+
+    <div class="panels">
+      <div class="panel active" id="queuePanel">
+        <div class="panel-head">
+          <strong>คิวถัดไป (<span id="queueCount">0</span>)</strong>
+          <button type="button" class="btn djbtn hidden" id="djBtn">🤖 ดีเจ: ปิด</button>
+          <button type="button" class="btn hidden" id="clearBtn" style="color:var(--danger)">ล้างคิว</button>
+        </div>
+        <div class="scroll" id="queueList"><div class="empty">กำลังโหลดคิวเพลง...</div></div>
+      </div>
+
+      <div class="sidecol">
+        <div class="panel side-on" id="searchPanel">
+          <form class="searchrow" id="searchForm" action="#">
+            <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="ชื่อเพลง / ลิงก์ YouTube">
+            <button type="submit" class="btn primary" id="searchBtn">ค้นหา</button>
+          </form>
+          <div class="scroll">
+            <input id="senderInput" maxlength="30" placeholder="ชื่อคุณ / เลขโต๊ะ (ไม่บังคับ)">
+            <div class="rules" id="ruleHint"></div>
+            <div id="searchResults"><div class="empty">พิมพ์ชื่อเพลง หรือวางลิงก์ YouTube แล้วกดค้นหา</div></div>
+          </div>
+        </div>
+
+        <div class="panel share" id="sharePanel">
+          <strong>สแกนเพื่อขอเพลง</strong>
+          <div class="qrbox" id="qrcode"></div>
+          <button type="button" class="btn wide" id="copyLinkBtn">📋 คัดลอกลิงก์ห้อง</button>
+          <button type="button" class="tvexit" id="tvExitBtn">✕ ออกจากจอทีวี</button>
+        </div>
+
+      </div>
+    </div>
+
+    <nav class="tabbar">
+      <button type="button" class="tab active" data-tab="queuePanel"><span>📋</span>คิว <b id="tabCount"></b></button>
+      <button type="button" class="tab" data-tab="searchPanel"><span>🔍</span>ขอเพลง</button>
+      <button type="button" class="tab" data-tab="sharePanel"><span>📱</span>QR ห้อง</button>
+    </nav>
+  </section>
+</main>
+</div>
+<div id="toast" class="toast" role="status"></div>
+
+<div class="modal hidden" id="settingsModal">
+  <form class="sheet" id="settingsForm" action="#">
+    <strong>⚙️ ตั้งค่า</strong>
+    <div class="row"><span>🌗 โหมดหน้าจอ</span>
+      <div class="themeseg"><button type="button" data-theme-set="light">☀️ สว่าง</button><button type="button" data-theme-set="dark">🌙 ทึบ</button></div></div>
+    <label class="row">เพลงรอในคิวต่อคน
+      <select id="setMax"><option value="1">1 เพลง</option><option value="2">2 เพลง</option><option value="3">3 เพลง</option><option value="5">5 เพลง</option><option value="0">ไม่จำกัด</option></select></label>
+    <label class="row">เว้นระยะก่อนขอเพลงใหม่
+      <select id="setCooldown"><option value="0">ไม่ต้องรอ</option><option value="30">30 วินาที</option><option value="60">1 นาที</option><option value="180">3 นาที</option></select></label>
+    <label class="row">ห้ามเพลงซ้ำกับในคิว <input type="checkbox" id="setNoDup"></label>
+    <label class="row">แสดงปุ่ม “สร้างห้องเพลง” ที่หน้าแรกของคนสแกน QR <input type="checkbox" id="setAllowCreate"></label>
+    <label class="row">🤖 ดีเจเปิดเพลงเมื่อคิวว่าง <input type="checkbox" id="setDj"></label>
+    <label class="row">แนวเพลงของดีเจ
+      <select id="setVibe"><option value="history">ตามเพลงที่ห้องเคยขอ</option><option value="thai">ไทยฮิต</option><option value="lukthung">ลูกทุ่ง</option><option value="chill">ฟังชิลๆ</option><option value="party">สนุก ปาร์ตี้</option></select></label>
+    <label class="row">มีคนขอเพลง ให้ตัดเพลงดีเจทันที <input type="checkbox" id="setInterrupt"></label>
+    <button type="submit" class="btn primary wide">บันทึก</button>
+    <button type="button" class="btn wide" id="settingsCloseBtn">ปิด</button>
+    <button type="button" class="btn wide" id="logoutBtn" style="color:var(--danger)">ออกจากโหมดผู้ดูแล</button>
+  </form>
+</div>
+
+<script>
+/* ================= ตั้งค่า ================= */
+const DB_URL = "https://queue-e5d55-default-rtdb.asia-southeast1.firebasedatabase.app";
+
+// แนะนำ: ใส่ YouTube Data API v3 Key เพื่อให้ค้นหาได้เสถียร (เว้นว่างได้)
+const YOUTUBE_API_KEY = "";
+
+// แหล่งค้นหาสำรองแบบสาธารณะ (ไม่รับประกันว่าใช้ได้ตลอด)
+const SEARCH_SOURCES = [
+  { type: "piped", url: "https://pipedapi.kavin.rocks" },
+  { type: "piped", url: "https://pipedapi.adminforge.de" },
+  { type: "piped", url: "https://pipedapi.smnz.de" },
+  { type: "piped", url: "https://api.piped.private.coffee" },
+  { type: "invidious", url: "https://inv.nadeko.net" },
+  { type: "invidious", url: "https://invidious.nerdvpn.de" },
+  { type: "invidious", url: "https://yt.artemislena.eu" }
+];
+
+/* ================= สถานะ ================= */
+const $ = id => document.getElementById(id);
+
+let roomId = null;
+let room = null;            // { name, pin, now, queue: [{...song, key}] }
+let isAdmin = false;
+let epoch = 0;              // ใช้ทิ้งข้อมูลเก่าที่ตอบกลับช้า
+let pollTimer = null;
+let syncing = false;
+let advancing = false;
+
+let ytPlayer = null;
+let ytReady = false;
+let ytScriptAdded = false;
+let loadedUid = null;       // เพลงที่โหลดเข้าเครื่องเล่นแล้ว
+let loadedVideoId = null;
+let finishedUid = null;     // เพลงที่จบ/ข้ามแล้ว รอเลื่อนคิว
+let retriedUid = null;
+let errorTimer = null;
+let playCheckTimer = null;
+let wakeLock = null;
+let lastRender = "";
+let searchSeq = 0;
+let results = [];
+const searchCache = new Map();
+
+const DEFAULT_SETTINGS = { maxPerUser: 3, cooldown: 0, noDuplicate: true, allowCreate: false, djOn: false, djVibe: "history", djInterrupt: true };
+const DJ_QUERIES = {
+  thai: "เพลงไทยฮิต official mv",
+  lukthung: "เพลงลูกทุ่งฮิต official mv",
+  chill: "เพลงไทยชิลๆ ฟังสบาย official",
+  party: "เพลงไทยสนุก ปาร์ตี้ official mv"
+};
+let recentIds = [];          // เพลงที่เพิ่งเล่น ดีเจจะไม่เลือกซ้ำ
+let djFails = 0;
+let djWaitUntil = 0;
+let adding = false;
+let pendingId = null;        // ห้องที่สแกนมา รอกดเข้า
+let pruning = false;
+let lastTick = "";
+let adminPlaying = false, playTick = null, eqIdleDrawn = false;
+let homeAllowCreate = null;   // ห้องที่สแกนมาอนุญาตให้แสดงปุ่มสร้างห้องหรือไม่
+
+/* ================= เครื่องมือ ================= */
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+function escapeHtml(str) {
+  return String(str || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+}
+
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2800);
+}
+
+function setStatus(msg, type) {
+  const el = $("statusText");
+  el.textContent = msg || "";
+  el.className = "status" + (type ? " " + type : "");
+}
+
+async function fetchTimeout(url, options = {}, ms = 9000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(id);
+  }
+}
+
+// รหัสประจำเครื่อง ใช้นับจำนวนเพลงต่อคน
+const clientId = store.get("qrmusic_client") || "c_" + Math.random().toString(36).slice(2, 10);
+store.set("qrmusic_client", clientId);
+
+/* ================= Firebase ================= */
+async function db(path, method = "GET", body) {
+  const options = { method, cache: "no-store" };
+  if (body !== undefined) {
+    options.headers = { "Content-Type": "application/json" };
+    options.body = JSON.stringify(body);
+  }
+  const bust = method === "GET" ? `?t=${Date.now()}` : "";
+  const res = await fetchTimeout(`${DB_URL}/rooms/${path}.json${bust}`, options);
+  if (!res.ok) {
+    const err = new Error("Firebase " + res.status);
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+}
+
+function songUid(s) {
+  return s.uid || s.videoId || (s.title + "_" + s.artist);
+}
+
+// รองรับทั้งคิวแบบ array (ของเดิม) และแบบ key จาก POST โดยเรียงตามลำดับที่ขอ
+function normalizeRoom(data) {
+  const q = data.queue || {};
+  const keys = Object.keys(q).filter(k => q[k]);
+  keys.sort((a, b) => {
+    const na = /^\d+$/.test(a), nb = /^\d+$/.test(b);
+    if (na && nb) return Number(a) - Number(b);
+    if (na !== nb) return na ? -1 : 1;
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
+  const now = data.now ? { ...data.now, uid: songUid(data.now) } : null;
+  const list = o => Object.keys(o || {}).filter(k => o[k]).sort().map(k => ({ ...o[k], key: k }));
+  return {
+    settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) },
+    history: list(data.history),
+    name: data.name || "Music Room",
+    playing: !!data.playing,
+    playingAt: Number(data.playingAt) || 0,
+    pin: String(data.pin || "1234"),
+    now,
+    queue: keys.map(k => ({ ...q[k], key: k, uid: songUid(q[k]) }))
+  };
+}
+
+/* ดึงข้อมูลล่าสุด คืนค่า true เมื่อนำไปใช้แล้ว */
+async function pull() {
+  const id = roomId, mark = epoch;
+  const data = await db(id);
+  if (id !== roomId || mark !== epoch) return false;
+  if (!data) {
+    room = null;
+    $("nowTitle").textContent = "ไม่พบห้องนี้";
+    $("nowSub").textContent = "กดโลโก้เพื่อกลับหน้าแรกแล้วสร้างห้องใหม่";
+    $("queueList").innerHTML = `<div class="empty">ไม่พบห้อง</div>`;
+    return false;
+  }
+  room = normalizeRoom(data);
+  render();
+  renderTicker();
+  return true;
+}
+
+async function sync() {
+  if (!roomId || syncing) return;
+  syncing = true;
+  try {
+    const applied = await pull();
+    $("headSub").textContent = isAdmin ? "เครื่องหลัก (ผู้ดูแล)" : "ผู้ขอเพลง";
+    if (applied) reconcile();
+  } catch (e) {
+    $("headSub").textContent = (e.status === 401 || e.status === 403)
+      ? "⚠️ ฐานข้อมูลปฏิเสธสิทธิ์"
+      : "⚠️ เน็ตหลุด กำลังต่อใหม่...";
+    console.error(e);
+  } finally {
+    syncing = false;
+  }
+}
+
+/* อัปเดตทันทีหลังเพิ่ม/ลบเพลง ไม่ต้องรอรอบ sync */
+async function refresh() {
+  try { if (await pull()) reconcile(); } catch (e) { console.error(e); }
+}
+
+function schedulePoll() {
+  clearTimeout(pollTimer);
+  pollTimer = setTimeout(async () => {
+    await sync();
+    schedulePoll();
+  }, 2000);
+}
+
+/* เขียนข้อมูล แล้วทำให้ผลอ่านที่ค้างอยู่ก่อนหน้านั้นเป็นโมฆะ */
+async function write(path, method, body) {
+  epoch++;
+  try {
+    return await db(path, method, body);
+  } finally {
+    epoch++;
+  }
+}
+
+/* ================= ควบคุมคิว (เฉพาะเครื่องหลัก) ================= */
+function reconcile() {
+  if (!isAdmin || !room) return;
+  prune();
+  const now = room.now;
+  const dj = room.settings.djOn && Date.now() >= djWaitUntil;
+  if (!now) {
+    if (room.queue.length || dj) advance();
+    else { ensurePlayer(); stopPlayer(); }
+  } else if (now.dj && room.queue.length && room.settings.djInterrupt) {
+    finishedUid = now.uid;                       // มีคนขอเพลง ตัดเพลงดีเจ
+    advance();
+  } else if (now.uid === finishedUid) {
+    advance();
+  } else if (now.uid !== loadedUid) {
+    loadSong(now);
+  }
+}
+
+// ย้ายเพลงแรกในคิวขึ้นมาเล่น โดยแก้เฉพาะรายการนั้น เพลงที่เพื่อนเพิ่งขอจึงไม่หาย
+async function advance() {
+  if (advancing || !isAdmin || !roomId) return;
+  advancing = true;
+  const id = roomId;
+  const fromUid = room && room.now ? room.now.uid : null;
+  const unchanged = () => (room.now ? room.now.uid : null) === fromUid;
+  try {
+    epoch++;
+    if (!(await pull()) || id !== roomId || !unchanged()) return;
+    let pick = null;
+    if (!room.queue.length && room.settings.djOn && Date.now() >= djWaitUntil) {
+      setStatus("🤖 ดีเจกำลังเลือกเพลง...");
+      pick = await pickDjSong();
+      if (!pick) djWaitUntil = Date.now() + 60000;
+      // ระหว่างค้นอาจมีคนขอเพลง ต้องอ่านใหม่อีกครั้ง
+      epoch++;
+      if (!(await pull()) || id !== roomId || !unchanged()) return;
+    }
+    const head = room.queue[0];
+    if (!head && !pick && !room.now) {
+      ensurePlayer(); stopPlayer();
+      if (room.settings.djOn) setStatus("🤖 ดีเจยังหาเพลงไม่ได้ ลองขอเพลงแรกก่อน", "warn");
+      return;
+    }
+    const patch = { now: pick };
+    if (head) {
+      const { key, ...song } = head;
+      patch.now = song;
+      patch["queue/" + key] = null;
+    }
+    await write(id, "PATCH", patch);
+    finishedUid = null;
+    await pull();
+  } catch (e) {
+    setStatus("เลื่อนคิวไม่สำเร็จ กำลังลองใหม่...", "warn");
+    console.error(e);
+    return;                                    // รอบ sync ถัดไปจะลองใหม่เอง
+  } finally {
+    advancing = false;
+  }
+  if (room && (room.now || room.queue.length)) reconcile();
+}
+
+// ดีเจอัตโนมัติ: เลือกจากแนวเพลงหรือศิลปินที่ห้องชอบ ถ้าค้นไม่ได้จะเปิดเพลงที่เคยขอ
+async function pickDjSong() {
+  const any = a => a[Math.floor(Math.random() * a.length)];
+  const fresh = a => a.filter(t => t.videoId && !recentIds.includes(t.videoId));
+  const history = room.history;
+  const vibe = room.settings.djVibe;
+  let query = DJ_QUERIES[vibe];
+  if (!query) {
+    const artists = history.map(s => s.artist).filter(a => a && a !== "YouTube");
+    query = artists.length ? any(artists).replace(/ - Topic$/, "") + " เพลง" : DJ_QUERIES.thai;
+  }
+  let pool = [];
+  try {
+    pool = fresh(await findTracks(query)).filter(t => !/รวมเพลง|ชั่วโมง|ต่อเนื่อง|playlist|non ?stop|\d+ ?hours?/i.test(t.title));
+  } catch (e) { console.error(e); }
+  if (!pool.length) pool = fresh(history);
+  if (!pool.length) pool = history.filter(t => t.videoId && t.videoId !== loadedVideoId);
+  if (!pool.length) pool = history.filter(t => t.videoId);
+  if (!pool.length) return null;
+  const s = any(pool);
+  return { title: s.title, artist: s.artist, art: s.art || "", videoId: s.videoId, dj: true,
+           uid: "dj_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6) };
+}
+
+// เก็บประวัติเพลงที่คนขอ (ไว้ให้ดีเจ) และล้างข้อความเก่า
+async function recordHistory(song) {
+  if (song.dj || !room || room.history.some(s => s.videoId === song.videoId)) return;
+  try {
+    await write(`${roomId}/history`, "POST", { title: song.title, artist: song.artist, art: song.art || "", videoId: song.videoId });
+  } catch (e) { console.error(e); }
+}
+
+async function prune() {
+  if (pruning) return;
+  const patch = {};
+  [["history", 50]].forEach(([name, max]) => {
+    if (room[name].length > max) room[name].slice(0, -max).forEach(x => { patch[`${name}/${x.key}`] = null; });
+  });
+  if (!Object.keys(patch).length) return;
+  pruning = true;
+  try { await write(roomId, "PATCH", patch); } catch (e) { console.error(e); }
+  pruning = false;
+}
+
+function finishCurrent() {
+  if (!isAdmin || !room || !room.now) return;
+  finishedUid = room.now.uid;
+  advance();
+}
+
+/* ================= เครื่องเล่น YouTube ================= */
+function ensurePlayer() {
+  if (ytPlayer) return;
+  if (window.YT && window.YT.Player) return createPlayer();
+  if (ytScriptAdded) return;
+  ytScriptAdded = true;
+  const s = document.createElement("script");
+  s.src = "https://www.youtube.com/iframe_api";
+  s.onerror = () => {
+    ytScriptAdded = false;
+    s.remove();
+    setStatus("โหลดเครื่องเล่น YouTube ไม่ได้ กำลังลองใหม่...", "bad");
+    setTimeout(() => { if (isAdmin) ensurePlayer(); }, 5000);
+  };
+  document.head.appendChild(s);
+}
+
+window.onYouTubeIframeAPIReady = () => { if (isAdmin) createPlayer(); };
+
+function createPlayer() {
+  if (ytPlayer) return;
+  const playerVars = { autoplay: 1, controls: 1, rel: 0, playsinline: 1 };
+  if (location.protocol.startsWith("http")) playerVars.origin = location.origin;
+  ytPlayer = new YT.Player("ytPlayer", {
+    height: "100%",
+    width: "100%",
+    playerVars,
+    events: {
+      onReady: () => { ytReady = true; reconcile(); },
+      onStateChange: onPlayerState,
+      onAutoplayBlocked: showTapToPlay,
+      onError: onPlayerError
+    }
+  });
+}
+
+function isStaleEvent() {
+  try {
+    const id = ytPlayer.getVideoData().video_id;
+    return !!id && id !== loadedVideoId;
+  } catch (e) { return false; }
+}
+
+function onPlayerState(event) {
+  if (!isAdmin || !room || !room.now) return;
+  const S = YT.PlayerState;
+  if (event.data === S.PLAYING) {
+    djFails = 0;
+    setPlaying(true);
+    $("tapPlayBtn").classList.add("hidden");
+    $("playBtn").textContent = "⏸";
+    setStatus("▶ กำลังเล่น จบแล้วต่อเพลงถัดไปเอง");
+    keepAwake();
+  } else if (event.data === S.PAUSED) {
+    setPlaying(false);
+    $("playBtn").textContent = "▶";
+    setStatus("หยุดชั่วคราว", "warn");
+  } else if (event.data === S.BUFFERING) {
+    setStatus("กำลังโหลดเพลง...");
+  } else if (event.data === S.ENDED) {
+    setPlaying(false);
+    if (room.now.uid !== loadedUid || isStaleEvent()) return;
+    setStatus("จบเพลง กำลังเล่นเพลงถัดไป...");
+    finishCurrent();
+  }
+}
+
+function onPlayerError(event) {
+  if (!isAdmin || !room || !room.now || room.now.uid !== loadedUid) return;
+  const code = event.data;
+  setPlaying(false);
+  const uid = loadedUid;
+  clearTimeout(errorTimer);
+  clearTimeout(playCheckTimer);
+  if (code === 153) {
+    // ตั้งค่าหน้าเว็บผิด ไม่ใช่เพลงเสีย ห้ามข้าม
+    setStatus("YouTube ไม่อนุญาต (153): ต้องเปิดเว็บผ่านลิงก์ https ไม่ใช่เปิดจากไฟล์", "bad");
+    return;
+  }
+  if (code === 5 && retriedUid !== uid) {
+    retriedUid = uid;
+    errorTimer = setTimeout(() => { loadedUid = null; reconcile(); }, 1500);
+    return;
+  }
+  if (room.now.dj && ++djFails >= 4) { djFails = 0; djWaitUntil = Date.now() + 60000; }
+  setStatus("เพลงนี้เปิดในเว็บไม่ได้ กำลังข้าม...", "bad");
+  toast(`ข้าม "${room.now.title}" (เจ้าของไม่ให้เล่นนอก YouTube หรือถูกลบ)`);
+  errorTimer = setTimeout(() => {
+    if (room && room.now && room.now.uid === uid) finishCurrent();
+  }, 2500);
+}
+
+function loadSong(song) {
+  ensurePlayer();
+  if (!ytReady) return;                         // onReady จะเรียก reconcile อีกครั้ง
+  clearTimeout(errorTimer);
+  clearTimeout(playCheckTimer);
+  loadedUid = song.uid;
+  loadedVideoId = song.videoId || null;
+  $("tapPlayBtn").classList.add("hidden");
+  if (!song.videoId) {
+    toast(`ข้าม "${song.title}" เพราะไม่มีลิงก์ YouTube`);
+    finishedUid = song.uid;
+    setTimeout(reconcile, 0);
+    return;
+  }
+  setStatus("กำลังโหลดเพลง...");
+  ytPlayer.loadVideoById(song.videoId);
+  recentIds = [...recentIds.filter(v => v !== song.videoId), song.videoId].slice(-15);
+  recordHistory(song);
+  playCheckTimer = setTimeout(() => {
+    try {
+      const st = ytPlayer.getPlayerState();
+      if (st === -1 || st === YT.PlayerState.CUED) showTapToPlay();
+    } catch (e) {}
+  }, 4000);
+}
+
+function showTapToPlay() {
+  if (!isAdmin) return;
+  $("tapPlayBtn").classList.remove("hidden");
+  setStatus("เบราว์เซอร์ยังไม่ให้เล่นเอง แตะปุ่มสีเขียว หรือกด ▶ ที่วิดีโอ", "warn");
+}
+
+// เครื่องหลักบอกสถานะ เล่น/หยุด ผ่านฐานข้อมูล เครื่องแขกจะได้ขยับแถบเสียงตรงกัน (ส่งซ้ำทุก 15 วินาทีระหว่างเล่น)
+function setPlaying(v) {
+  if (!isAdmin || !roomId || v === adminPlaying) return;
+  adminPlaying = v;
+  clearInterval(playTick);
+  playTick = null;
+  const id = roomId;
+  const send = () => db(id, "PATCH", { playing: adminPlaying, playingAt: Date.now() }).catch(() => {});
+  send();
+  if (v) playTick = setInterval(send, 15000);
+}
+
+function stopPlayer() {
+  setPlaying(false);
+  clearTimeout(errorTimer);
+  clearTimeout(playCheckTimer);
+  $("tapPlayBtn").classList.add("hidden");
+  if (loadedUid && ytReady) { try { ytPlayer.stopVideo(); } catch (e) {} }
+  loadedUid = loadedVideoId = null;
+  setStatus(isAdmin ? "รอเพลงในคิว..." : "");
+}
+
+function togglePlay() {
+  if (!ytReady || !loadedUid) return;
+  try {
+    if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
+    else ytPlayer.playVideo();
+  } catch (e) {}
+}
+
+function tapPlay() {
+  $("tapPlayBtn").classList.add("hidden");
+  if (ytReady) { try { ytPlayer.unMute(); ytPlayer.setVolume(100); ytPlayer.playVideo(); } catch (e) {} }
+  keepAwake();
+}
+
+// กันหน้าจอเครื่องหลักดับ (เบราว์เซอร์ที่รองรับ)
+async function keepAwake() {
+  if (!isAdmin || wakeLock || !navigator.wakeLock) return;
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", () => { wakeLock = null; });
+  } catch (e) {}
+}
+
+/* ================= แสดงผล ================= */
+function artHtml(song) {
+  return song && song.art ? `<img src="${escapeHtml(song.art)}" alt="" onerror="this.replaceWith('♫')">` : "♫";
+}
+
+function byText(song) {
+  return song.by ? ` · ${escapeHtml(song.by)}` : "";
+}
+
+function render() {
+  if (!room) return;
+  const snapshot = JSON.stringify([room, isAdmin]);
+  if (snapshot === lastRender) return;          // ไม่วาดซ้ำ ปุ่มจึงไม่กระพริบหรือกดพลาด
+  lastRender = snapshot;
+
+  $("headTitle").textContent = room.name;
+  $("queueCount").textContent = room.queue.length;
+  $("tabCount").textContent = room.queue.length || "";
+
+  const now = room.now;
+  $("nowCover").innerHTML = artHtml(now);
+  $("nowTitle").textContent = now ? now.title : "ยังไม่มีเพลง";
+  $("nowSub").innerHTML = now ? (now.dj ? "🤖 ดีเจเลือกให้ · " : "") + escapeHtml(now.artist) + byText(now) : "กดแท็บ “ขอเพลง” เพื่อเพิ่มเพลงแรก";
+  $("djBtn").textContent = "🤖 ดีเจ: " + (room.settings.djOn ? "เปิด" : "ปิด");
+  $("djBtn").classList.toggle("on", room.settings.djOn);
+  const mine = [now, ...room.queue].filter(s => s && s.cid === clientId).length;
+  $("ruleHint").textContent = !isAdmin && room.settings.maxPerUser ? `เพลงของคุณ ${mine}/${room.settings.maxPerUser}` : "";
+  updateCreateBtn();
+  $("playBtn").classList.toggle("hidden", !isAdmin || !now);
+  $("nextBtn").classList.toggle("hidden", !isAdmin || !now);
+
+  $("queueList").innerHTML = room.queue.length
+    ? room.queue.map((s, i) => `
+      <div class="item">
+        <div class="num">${i + 1}</div>
+        <div class="cover">${artHtml(s)}</div>
+        <div class="meta"><strong>${escapeHtml(s.title)}</strong><small>${escapeHtml(s.artist)}${byText(s)}</small></div>
+        ${isAdmin ? `<button type="button" class="del" data-del="${escapeHtml(s.key)}" aria-label="ลบเพลง">✕</button>` : ""}
+      </div>`).join("")
+    : `<div class="empty">ยังไม่มีเพลงรอในคิว</div>`;
+}
+
+function updateAdminUI() {
+  const tools = document.querySelector(".stage-tools");
+  if (tools) { tools.appendChild($("tvBtn")); tools.appendChild($("adminBtn")); }
+  document.body.classList.toggle("admin-room", !!(isAdmin && $("room").classList.contains("active")));
+  $("adminBtn").textContent = isAdmin ? "⚙️" : "🔑 ผู้ดูแล";
+  $("adminBtn").classList.toggle("icon", isAdmin);
+  $("adminBtn").setAttribute("aria-label", isAdmin ? "ตั้งค่าห้อง" : "โหมดผู้ดูแล");
+  $("tvBtn").classList.toggle("hidden", !isAdmin || !$("room").classList.contains("active"));
+  $("djBtn").classList.toggle("hidden", !isAdmin);
+  $("headSub").textContent = isAdmin ? "เครื่องหลัก (ผู้ดูแล)" : "ผู้ขอเพลง";
+  $("ytWrap").classList.toggle("hidden", !isAdmin);
+  $("nowCover").classList.toggle("hidden", isAdmin);
+  $("clearBtn").classList.toggle("hidden", !isAdmin);
+  updateCreateBtn();
+}
+
+function showView(id) {
+  $("room").classList.remove("tabs-open");
+  $("tabToggle").setAttribute("aria-expanded", "false");
+  document.body.classList.toggle("admin-room", !!(id === "room" && isAdmin));
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === id));
+  const inRoom = id === "room";
+  $("adminBtn").classList.toggle("hidden", !inRoom);
+  $("tvBtn").classList.toggle("hidden", !inRoom || !isAdmin);
+  $("enterRoomBtn").classList.toggle("hidden", !roomId && !pendingId);
+  if (roomId) $("enterRoomBtn").textContent = "↩ กลับเข้าห้องเพลง";
+  updateCreateBtn();
+  
+}
+
+// ปุ่มสร้างห้อง: คนสแกน QR จะเห็นก็ต่อเมื่อผู้ดูแลเปิดไว้ ส่วนผู้ดูแลและหน้าเว็บที่ยังไม่มีห้องเห็นเสมอ
+function updateCreateBtn() {
+  let show = !(roomId || pendingId) || isAdmin;
+  if (!show) show = roomId && room ? !!room.settings.allowCreate : homeAllowCreate === true;
+  $("goCreateBtn").classList.toggle("hidden", !show);
+}
+
+function showTab(id) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("active", p.id === id));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === id));
+}
+
+/* ================= ป้ายไฟวิ่ง ================= */
+function renderTicker() {
+  const text = isAdmin ? "🎶 สแกน QR Code เพื่อขอเพลงได้เลย" : "";
+  if (text === lastTick) return;
+  lastTick = text;
+  $("ticker").classList.toggle("hidden", !text);
+  $("tickerText").textContent = text;
+  $("tickerText").style.animationDuration = Math.max(14, text.length * 0.28) + "s";
+}
+
+/* ================= ตั้งค่า และจอทีวี ================= */
+async function saveSettings(values) {
+  try {
+    await write(`${roomId}/settings`, "PATCH", values);
+    djWaitUntil = 0;
+    toast("บันทึกแล้ว");
+  } catch (e) { toast("บันทึกไม่สำเร็จ"); }
+  refresh();
+}
+
+function openSettings() {
+  if (!room) return toast("กำลังโหลดห้อง ลองอีกครั้ง");
+  const s = room.settings;
+  $("setMax").value = s.maxPerUser;
+  $("setCooldown").value = s.cooldown;
+  $("setNoDup").checked = s.noDuplicate;
+  $("setAllowCreate").checked = s.allowCreate;
+  $("setDj").checked = s.djOn;
+  $("setVibe").value = s.djVibe;
+  $("setInterrupt").checked = s.djInterrupt;
+  $("settingsModal").classList.remove("hidden");
+}
+
+function setTv(on) {
+  document.body.classList.toggle("tv", on && isAdmin);
+  try {
+    if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    else if (!on && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+}
+
+/* ================= ห้อง ================= */
+function shareUrl() {
+  return `${location.origin}${location.pathname}#${roomId}`;
+}
+
+function generateQR() {
+  const url = shareUrl();
+  $("qrcode").innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(url)}" alt="QR Code">`;
+  $("qrcode").firstChild.onerror = () => { $("qrcode").textContent = "สร้าง QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน"; };
+}
+
+function enterRoom(id) {
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) return;
+  if (id === roomId) return showView("room");
+  if (roomId) stopPlayer();
+  epoch++;
+  roomId = id;
+  pendingId = null;
+  room = null;
+  lastRender = "";
+  lastTick = null;
+  recentIds = [];
+  finishedUid = retriedUid = null;
+  isAdmin = store.get("qrmusic_admin_" + id) === "1";
+  showView("room");
+  updateAdminUI();
+  generateQR();
+  if (isAdmin) ensurePlayer();
+  showTab("queuePanel");
+  sync().then(schedulePoll);
+}
+
+async function createRoom() {
+  const btn = $("createRoomBtn");
+  const name = $("roomNameInput").value.trim() || "Music Room";
+  const pin = $("adminPinInput").value.trim() || "1234";
+  const id = "room_" + Math.random().toString(36).substring(2, 8);
+  btn.disabled = true;
+  btn.textContent = "กำลังสร้างห้อง...";
+  try {
+    await write(id, "PUT", { name, pin });
+    store.set("qrmusic_admin_" + id, "1");
+    enterRoom(id);
+    location.hash = id;
+    showTab("searchPanel");
+    toast("สร้างห้องแล้ว เพิ่มเพลงได้เลย");
+  } catch (e) {
+    alert("เชื่อมต่อ Firebase ไม่ได้ ตรวจสอบอินเทอร์เน็ต และ Rules ของฐานข้อมูล (Test Mode หมดอายุได้)");
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "เปิดห้องและรับ QR Code";
+  }
+}
+
+async function removeSong(key) {
+  if (!isAdmin) return;
+  try {
+    await write(`${roomId}/queue/${encodeURIComponent(key)}`, "DELETE");
+    toast("ลบเพลงแล้ว");
+  } catch (e) { toast("ลบไม่สำเร็จ ลองอีกครั้ง"); }
+  refresh();
+}
+
+async function clearQueue() {
+  if (!isAdmin || !confirm("ล้างคิวทั้งหมด รวมเพลงที่กำลังเล่น?")) return;
+  try {
+    await write(roomId, "PATCH", { now: null, queue: null });
+    finishedUid = null;
+    toast("ล้างคิวแล้ว");
+  } catch (e) { toast("ล้างคิวไม่สำเร็จ ลองอีกครั้ง"); }
+  refresh();
+}
+
+function adminButton() {
+  if (isAdmin) return openSettings();
+  if (!room) return toast("กำลังโหลดห้อง ลองอีกครั้ง");
+  const p = prompt("ใส่รหัสผู้ดูแลห้อง:");
+  if (p === null) return;
+  if (p.trim() !== room.pin) return toast("รหัสไม่ถูกต้อง");
+  isAdmin = true;
+  store.set("qrmusic_admin_" + roomId, "1");
+  ensurePlayer();
+  toast("เครื่องนี้เป็นเครื่องหลักแล้ว");
+  refreshRole();
+}
+
+function logoutAdmin() {
+  if (!confirm("ออกจากโหมดผู้ดูแล? เครื่องนี้จะหยุดเล่นเพลง")) return;
+  $("settingsModal").classList.add("hidden");
+  setTv(false);
+  stopPlayer();
+  isAdmin = false;
+  store.del("qrmusic_admin_" + roomId);
+  setStatus("");
+  refreshRole();
+}
+
+function refreshRole() {
+  lastRender = "";
+  updateAdminUI();
+  render();
+  renderTicker();
+  reconcile();
+}
+
+async function copyRoomLink() {
+  const url = shareUrl();
+  try {
+    await navigator.clipboard.writeText(url);
+    toast("คัดลอกลิงก์แล้ว");
+  } catch (e) {
+    prompt("คัดลอกลิงก์ห้องนี้:", url);
+  }
+}
+
+/* ================= ค้นหาและเพิ่มเพลง ================= */
+function extractYouTubeId(text) {
+  const m = String(text).match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+const thumb = id => `https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
+
+async function searchYouTubeApi(q) {
+  const res = await fetchTimeout("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoSyndicated=true&maxResults=10" +
+    `&q=${encodeURIComponent(q)}&key=${encodeURIComponent(YOUTUBE_API_KEY)}`);
+  if (!res.ok) throw new Error("YouTube API " + res.status);
+  const data = await res.json();
+  const decode = s => new DOMParser().parseFromString(s || "", "text/html").documentElement.textContent;
+  return (data.items || []).filter(i => i.id && i.id.videoId).map(i => ({
+    title: decode(i.snippet.title),
+    artist: decode(i.snippet.channelTitle),
+    art: thumb(i.id.videoId),
+    videoId: i.id.videoId
+  }));
+}
+
+async function querySource(source, query) {
+  const q = encodeURIComponent(query);
+  const url = source.type === "piped"
+    ? `${source.url}/search?q=${q}&filter=videos`
+    : `${source.url}/api/v1/search?q=${q}&type=video`;
+  const res = await fetchTimeout(url, {}, 6000);
+  if (!res.ok) throw new Error("source " + res.status);
+  const data = await res.json();
+  let tracks;
+  if (source.type === "piped") {
+    tracks = (data.items || []).map(i => ({
+      videoId: extractYouTubeId("https://www.youtube.com" + (i.url || "")),
+      title: i.title, artist: i.uploaderName
+    }));
+  } else {
+    tracks = (Array.isArray(data) ? data : []).map(i => ({ videoId: i.videoId, title: i.title, artist: i.author }));
+  }
+  tracks = tracks.filter(t => t.videoId).slice(0, 10).map(t => ({
+    title: t.title || "ไม่ทราบชื่อเพลง", artist: t.artist || "YouTube", art: thumb(t.videoId), videoId: t.videoId
+  }));
+  if (!tracks.length) throw new Error("empty");
+  return tracks;
+}
+
+async function findTracks(q) {
+  if (searchCache.has(q)) return searchCache.get(q);
+  let tracks = [];
+  if (YOUTUBE_API_KEY) {
+    try { tracks = await searchYouTubeApi(q); } catch (e) { console.error(e); }
+  }
+  if (!tracks.length) {
+    try { tracks = await Promise.any(SEARCH_SOURCES.map(s => querySource(s, q))); } catch (e) {}
+  }
+  if (tracks.length) searchCache.set(q, tracks);
+  return tracks;
+}
+
+async function linkInfo(videoId) {
+  const watch = encodeURIComponent("https://www.youtube.com/watch?v=" + videoId);
+  for (const url of [`https://www.youtube.com/oembed?url=${watch}&format=json`, `https://noembed.com/embed?url=${watch}`]) {
+    try {
+      const res = await fetchTimeout(url, {}, 5000);
+      const meta = await res.json();
+      if (meta.title) return { title: meta.title, artist: meta.author_name || "YouTube" };
+    } catch (e) {}
+  }
+  return { title: "เพลงจาก YouTube (" + videoId + ")", artist: "YouTube" };
+}
+
+async function searchMusic() {
+  const q = $("searchInput").value.trim();
+  if (!q) return;
+  const seq = ++searchSeq;
+  const box = $("searchResults");
+  $("searchInput").blur();                      // เก็บแป้นพิมพ์ให้เห็นผลลัพธ์
+  $("searchBtn").disabled = true;
+  box.innerHTML = `<div class="empty">กำลังค้นหา...</div>`;
+  try {
+    const vid = extractYouTubeId(q);
+    const tracks = vid
+      ? [{ ...(await linkInfo(vid)), art: thumb(vid), videoId: vid }]
+      : await findTracks(q);
+    if (seq !== searchSeq) return;
+    results = tracks;
+    if (tracks.length) renderResults();
+    else renderSearchHelp(q);
+  } catch (e) {
+    console.error(e);
+    renderSearchHelp(q);
+  } finally {
+    if (seq === searchSeq) $("searchBtn").disabled = false;
+  }
+}
+
+function renderResults() {
+  $("searchResults").innerHTML = results.map((s, i) => `
+    <div class="item">
+      <div class="cover">${artHtml(s)}</div>
+      <div class="meta"><strong>${escapeHtml(s.title)}</strong><small>${escapeHtml(s.artist)}</small></div>
+      <button type="button" class="btn primary add" data-add="${i}">＋ เพิ่ม</button>
+    </div>`).join("");
+}
+
+function renderSearchHelp(q) {
+  $("searchResults").innerHTML = `
+    <div class="help">
+      <div>ค้นหาในเว็บไม่ได้ตอนนี้ ใช้ลิงก์แทนได้</div>
+      <a class="btn primary wide" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}">1. เปิดค้นใน YouTube</a>
+      <div class="muted">กด “แชร์” แล้ว “คัดลอกลิงก์” กลับมาหน้านี้</div>
+      <button type="button" class="btn wide" data-paste="1">2. วางลิงก์ที่คัดลอก</button>
+    </div>`;
+}
+
+async function pasteLink() {
+  try {
+    const text = await navigator.clipboard.readText();
+    if (!extractYouTubeId(text)) return toast("ยังไม่พบลิงก์ YouTube ที่คัดลอกไว้");
+    $("searchInput").value = text.trim();
+    searchMusic();
+  } catch (e) {
+    $("searchInput").focus();
+    toast("แตะค้างในช่องค้นหา แล้วเลือก “วาง”");
+  }
+}
+
+// คืนข้อความถ้าผิดกฎ (ผู้ดูแลไม่ถูกจำกัด)
+function ruleError(videoId) {
+  if (isAdmin) return "";
+  const s = room.settings;
+  const wait = s.cooldown * 1000 - (Date.now() - Number(store.get("qrmusic_last_" + roomId) || 0));
+  if (wait > 0) return `รออีก ${Math.ceil(wait / 1000)} วินาที จึงขอเพลงได้`;
+  if (s.noDuplicate && [room.now, ...room.queue].some(x => x && !x.dj && x.videoId === videoId)) return "เพลงนี้อยู่ในคิวแล้ว";
+  const mine = [room.now, ...room.queue].filter(x => x && x.cid === clientId).length;
+  if (s.maxPerUser && mine >= s.maxPerUser) return `คุณมีเพลงรออยู่ครบ ${s.maxPerUser} เพลงแล้ว`;
+  return "";
+}
+
+async function addSong(index, button) {
+  const base = results[index];
+  if (!base || !base.videoId || !roomId) return;
+  if (!room) return toast("ยังเชื่อมต่อห้องไม่ได้ ลองอีกครั้ง");
+  if (adding) return toast("กำลังส่งเพลงก่อนหน้า รอสักครู่");
+  adding = true;
+  const song = {
+    title: base.title,
+    artist: base.artist,
+    art: base.art,
+    videoId: base.videoId,
+    uid: "song_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6),
+    by: $("senderInput").value.trim(),
+    cid: clientId
+  };
+  store.set("qrmusic_sender", song.by);
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = "กำลังส่ง";
+  try {
+    await pull();                                // ตรวจกฎกับคิวล่าสุด
+    const problem = ruleError(song.videoId);
+    if (problem) {
+      button.disabled = false;
+      button.textContent = label;
+      return toast(problem);
+    }
+    // ทุกคนเพิ่มต่อท้ายคิวเท่านั้น เครื่องหลักเป็นผู้เลือกเพลงขึ้นเล่น
+    await write(`${roomId}/queue`, "POST", song);
+    store.set("qrmusic_last_" + roomId, String(Date.now()));
+    button.textContent = "✓ แล้ว";
+    toast(isAdmin ? "เพิ่มเข้าคิวแล้ว" : "ส่งเข้าคิวแล้ว เครื่องหลักจะเล่นตามลำดับ");
+    await refresh();
+  } catch (e) {
+    button.disabled = false;
+    button.textContent = "ลองใหม่";
+    toast("ส่งเพลงไม่สำเร็จ ตรวจสอบอินเทอร์เน็ต");
+    console.error(e);
+  } finally {
+    adding = false;
+  }
+}
+
+/* ================= โหมดหน้าจอ สว่าง/ทึบ ================= */
+function applyTheme(mode) {
+  const light = mode === "light";
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  document.querySelector('meta[name="theme-color"]').content = light ? "#f2f4fb" : "#090b14";
+  document.querySelectorAll("[data-theme-set]").forEach(b => b.classList.toggle("on", b.dataset.themeSet === (light ? "light" : "dark")));
+}
+document.querySelectorAll("[data-theme-set]").forEach(b => { b.onclick = () => { store.set("qrmusic_theme", b.dataset.themeSet); applyTheme(b.dataset.themeSet); }; });
+applyTheme(store.get("qrmusic_theme"));
+
+/* ================= เริ่มต้น ================= */
+$("brandBtn").onclick = () => showView("home");
+$("goCreateBtn").onclick = () => showView("create");
+$("enterRoomBtn").onclick = () => { if (roomId) { showView("room"); updateAdminUI(); } else if (pendingId) enterRoom(pendingId); };
+$("createRoomBtn").onclick = createRoom;
+$("adminBtn").onclick = adminButton;
+$("logoutBtn").onclick = logoutAdmin;
+$("settingsCloseBtn").onclick = () => $("settingsModal").classList.add("hidden");
+$("settingsForm").onsubmit = e => {
+  e.preventDefault();
+  $("settingsModal").classList.add("hidden");
+  saveSettings({
+    maxPerUser: Number($("setMax").value), cooldown: Number($("setCooldown").value),
+    noDuplicate: $("setNoDup").checked, allowCreate: $("setAllowCreate").checked,
+    djOn: $("setDj").checked, djVibe: $("setVibe").value, djInterrupt: $("setInterrupt").checked
+  });
+};
+$("djBtn").onclick = () => { if (room) saveSettings({ djOn: !room.settings.djOn }); };
+$("tvBtn").onclick = () => setTv(true);
+$("tvExitBtn").onclick = () => setTv(false);
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("tv"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") setTv(false); });
+$("playBtn").onclick = togglePlay;
+$("nextBtn").onclick = finishCurrent;
+$("tapPlayBtn").onclick = tapPlay;
+$("clearBtn").onclick = clearQueue;
+$("copyLinkBtn").onclick = copyRoomLink;
+$("searchForm").onsubmit = e => { e.preventDefault(); searchMusic(); };
+$("searchResults").onclick = e => {
+  const add = e.target.closest("[data-add]");
+  if (add) addSong(Number(add.dataset.add), add);
+  else if (e.target.closest("[data-paste]")) pasteLink();
+};
+$("queueList").onclick = e => {
+  const del = e.target.closest("[data-del]");
+  if (del) removeSong(del.dataset.del);
+};
+document.querySelectorAll(".tab").forEach(t => {
+  t.onclick = () => {
+    const target = t.dataset.tab;
+    if (!target || !$(target)) return;
+    showTab(target);
+    $("room").classList.remove("tabs-open");
+    $("tabToggle").setAttribute("aria-expanded", "false");
+  };
+});
+// เมนูสามเหลี่ยมเดิมถูกซ่อนไว้ เพราะแท็บกลับมาแสดงด้านล่างตลอดเวลา
+$("tabToggle").onclick = () => {};
+$("senderInput").value = store.get("qrmusic_sender") || "";
+
+function onHash() {
+  const id = location.hash.slice(1).trim();
+  if (id) enterRoom(id);
+}
+
+// เปิดครั้งแรก: คนสแกน QR เห็นหน้าต้อนรับก่อน ส่วนเครื่องหลักเข้าห้องทันที
+function start() {
+  const id = location.hash.slice(1).trim();
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) return showView("home");
+  if (store.get("qrmusic_admin_" + id) === "1") return enterRoom(id);
+  pendingId = id;
+  homeAllowCreate = null;
+  showView("home");
+  db(id).then(d => {
+    if (pendingId !== id) return;
+    if (d && d.name) $("welcomeSub").textContent = "สู่ห้อง " + d.name;
+    homeAllowCreate = !d || !!(d.settings && d.settings.allowCreate);   // ลิงก์ห้องที่ไม่มีแล้ว ให้สร้างใหม่ได้
+    updateCreateBtn();
+  }).catch(() => {});
+}
+window.addEventListener("hashchange", onHash);
+window.addEventListener("online", sync);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) { sync(); if (loadedUid) keepAwake(); }
+});
+setTimeout(() => { const intro = $("intro"); if (intro) intro.remove(); }, 2450);
+start();
+</script>
+</body>
+</html>
