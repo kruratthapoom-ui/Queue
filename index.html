@@ -45,7 +45,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 
 #app{
   height:100vh;height:100dvh;display:flex;flex-direction:column;
-  max-width:1480px;margin:0 auto;
+  width:100%;max-width:1440px;margin:0 auto;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
@@ -94,7 +94,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .view{display:none;flex:1;min-height:0}
 .view.active{display:flex;flex-direction:column}
 
-/* หน้าแรก: เชื่อมต่อกับส่วนหัวด้านบนเป็นผืนเดียว */
+/* หน้าแรก */
 .welcome{
   flex:1;min-height:0;display:flex;flex-direction:column;
   width:100%;max-width:720px;margin:0 auto;
@@ -146,9 +146,6 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(12
 .status.bad{color:var(--danger)}
 .tapplay{display:block;width:calc(100% - 24px);margin:8px 12px}
 
-/* ซ่อนป้ายไฟวิ่งตามที่ต้องการ */
-.ticker{display:none!important}
-
 .panels{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .sidecol{display:contents}
 .panel{display:none;flex:1 1 0;min-height:0;flex-direction:column;overflow:hidden;background:var(--panel)}
@@ -163,12 +160,25 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(12
 .empty{padding:24px 8px;text-align:center;color:var(--muted)}
 .djbtn.on{background:var(--dj-on);border-color:var(--green)}
 
-.searchrow{display:flex;gap:8px;padding:10px 14px;flex-shrink:0}
-.searchrow input{flex:1;min-width:0;min-height:44px}
-#senderInput{margin-bottom:8px;min-height:44px}
-.rules{font-size:13px;color:var(--muted);margin-bottom:8px}
+/* แถวค้นหาเพลง + ช่องใส่ชื่อย่อขนาดอยู่ในแถวเดียวกัน */
+.searchrow{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 14px;flex-shrink:0;
+}
+#senderInput{
+  flex:0 0 clamp(84px,24vw,148px);min-width:0;min-height:44px;
+  padding:8px 10px;font-size:14px;
+}
+#searchInput{
+  flex:1 1 auto;min-width:0;min-height:44px;
+  padding:8px 12px;font-size:15px;
+}
+#searchBtn{
+  flex:0 0 auto;min-height:44px;padding:8px 14px;font-size:14px;
+}
+.rules{font-size:13px;color:var(--muted);margin:2px 0 8px}
 
-/* การ์ดแบบ YouTube (ใช้ร่วมกันทั้งเพลงแนะนำและผลการค้นหา) */
+/* การ์ดแบบ YouTube (ขยายปุ่มเพิ่มเข้าคิวให้ยาวขึ้นทางขวา) */
 .feed-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 11px}
 .feed-heading strong{display:block;font-size:16px;font-weight:850}
 .feed-heading small{display:block;margin-top:2px;color:var(--muted);font-size:12px}
@@ -178,21 +188,42 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(12
 .video-thumb{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:var(--panel2)}
 .video-thumb img{display:block;width:100%;height:100%;object-fit:cover}
 .video-play{position:absolute;right:8px;bottom:8px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:#fff;background:rgba(28,36,61,.78);font-size:11px;backdrop-filter:blur(8px)}
-.video-info{min-width:0;padding:8px 10px 3px}
+.video-info{min-width:0;padding:8px 10px 4px;flex:1}
 .video-info strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px;font-size:12.5px;line-height:1.38;font-weight:750}
 .video-info small{display:block;overflow:hidden;margin-top:3px;color:var(--muted);font-size:11px;white-space:nowrap;text-overflow:ellipsis}
-.video-add{align-self:flex-start;margin:6px 10px 10px;min-height:30px;padding:4px 11px;border:1px solid var(--line);border-radius:8px;color:var(--purple);background:var(--tabon);font-size:11px;font-weight:800}
+.video-add{
+  display:block;width:calc(100% - 20px);margin:6px 10px 10px;
+  min-height:36px;padding:6px 12px;text-align:center;
+  border:1px solid var(--line);border-radius:10px;
+  color:var(--purple);background:var(--tabon);
+  font-size:12px;font-weight:800;
+  transition:all .16s ease;
+}
 .video-add:hover:not(:disabled){color:#fff;background:var(--purple);border-color:var(--purple)}
 .feed-loading{grid-column:1/-1;padding:24px 10px;text-align:center;color:var(--muted);font-size:13px}
 .help{display:grid;gap:10px;padding:14px 0;text-align:center}
 .help a{display:block;text-decoration:none;color:#fff;line-height:28px}
 
-@media(min-width:700px){.video-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}}
-@media(min-width:1050px){.video-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
-
-.share{align-items:center;justify-content:center;text-align:center;overflow-y:auto;padding:14px;gap:12px}
-.qrbox{background:#fff;border-radius:16px;padding:10px;width:min(54vw,230px,30vh);aspect-ratio:1;flex-shrink:0;display:grid;place-items:center;color:#222;box-shadow:0 12px 28px rgba(46,63,105,.1)}
+/* หน้า QR ห้อง + ปุ่มผู้ดูแลมุมซ้ายล่าง */
+.share{
+  position:relative;align-items:center;justify-content:center;
+  text-align:center;overflow-y:auto;padding:16px 16px 76px;gap:12px;
+}
+.qrbox{
+  background:#fff;border-radius:16px;padding:10px;
+  width:min(54vw,240px,32vh);aspect-ratio:1;flex-shrink:0;
+  display:grid;place-items:center;color:#222;
+  box-shadow:0 12px 28px rgba(46,63,105,.1);
+}
 .qrbox img{width:100%;height:100%;display:block}
+.share .btn.wide{max-width:300px}
+.share-admin-wrap{
+  position:absolute;left:14px;bottom:14px;z-index:5;
+}
+.share-admin-wrap .btn{
+  min-height:42px;padding:7px 14px;font-size:14px;
+  border-radius:12px;
+}
 
 .tabbar{
   position:absolute;z-index:30;left:0;right:0;bottom:0;
@@ -218,13 +249,58 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(12
 .tvexit{display:none}
 .icon{width:46px;padding:0}
 
+/* ---------- ปรับสำหรับ iPad (600px - 1024px) ---------- */
+@media(min-width:600px) and (max-width:1024px){
+  .video-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .video-info strong{font-size:13px;min-height:36px}
+  .video-add{min-height:38px;font-size:12.5px}
+  .searchrow{padding:12px 18px;gap:10px}
+  .scroll{padding:0 18px 20px}
+  .panel-head{padding:10px 18px}
+  .nowbar{padding:10px 18px}
+  .tab{min-height:66px;font-size:14px}
+  #room.active{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .qrbox{width:min(42vw,260px,34vh)}
+}
+
+/* ---------- ปรับสำหรับ Desktop / คอมพิวเตอร์ (1025px+) ---------- */
+@media(min-width:1025px){
+  #room.active{
+    padding:0 20px calc(70px + env(safe-area-inset-bottom));
+  }
+  .stage{
+    border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;
+    max-height:44vh;overflow:hidden;
+  }
+  .yt-frame{max-height:35vh}
+  .panels{
+    margin-top:12px;border:1px solid var(--line);border-radius:18px;
+    background:var(--panel);overflow:hidden;
+  }
+  .searchrow{padding:14px 22px;gap:10px}
+  #senderInput{flex:0 0 170px}
+  .scroll{padding:0 22px 22px}
+  .panel-head{padding:12px 22px}
+  .video-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .video-info strong{font-size:13.5px;min-height:38px}
+  .video-add{min-height:38px;font-size:12.5px}
+  .tabbar{
+    left:20px;right:20px;border:1px solid var(--line);border-bottom:0;
+    border-radius:16px 16px 0 0;
+  }
+  .tab{min-height:66px;font-size:14.5px}
+  .qrbox{width:min(260px,34vh)}
+  .share-admin-wrap{left:22px;bottom:20px}
+}
+
 /* โหมดจอทีวี */
-body.tv .top,body.tv .tabbar,body.tv #searchPanel,body.tv #queuePanel .btn,body.tv .del,body.tv #copyLinkBtn{display:none!important}
+body.tv .top,body.tv .tabbar,body.tv #searchPanel,body.tv #queuePanel .btn,body.tv .del,body.tv #copyLinkBtn,body.tv .share-admin-wrap{display:none!important}
 body.tv #room.active{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,26vw,440px);grid-template-rows:auto minmax(0,1fr);padding:0}
-body.tv .stage{grid-column:1;grid-row:1/3;max-height:none;display:flex;flex-direction:column;border:0}
+body.tv .stage{grid-column:1;grid-row:1/3;max-height:none;display:flex;flex-direction:column;border:0;border-radius:0}
 body.tv .yt-frame{flex:1;max-height:none;aspect-ratio:auto}
+body.tv .panels{display:contents;margin:0;border:0;border-radius:0}
 body.tv .sidecol{display:flex;flex-direction:column;grid-column:2;grid-row:1}
-body.tv #sharePanel{display:flex}
+body.tv #sharePanel{display:flex;padding-bottom:16px}
 body.tv #queuePanel{display:flex;grid-column:2;grid-row:2}
 body.tv .tvexit{display:block;min-height:36px;background:none;color:var(--muted);font-size:14px}
 
@@ -298,7 +374,6 @@ body.tv .tvexit{display:block;min-height:36px;background:none;color:var(--muted)
       <div class="stage">
         <div class="stage-tools">
           <button type="button" class="btn icon hidden" id="tvBtn" aria-label="โหมดจอทีวี">📺</button>
-          <button type="button" class="btn icon hidden" id="adminBtn" aria-label="ตั้งค่าห้อง">⚙️</button>
         </div>
         <div id="ytWrap" class="yt-frame hidden"><div id="ytPlayer"><div class="yt-loading">กำลังโหลดเครื่องเล่น...</div></div></div>
         <div class="nowbar">
@@ -327,14 +402,14 @@ body.tv .tvexit{display:block;min-height:36px;background:none;color:var(--muted)
         <div class="sidecol">
           <div class="panel" id="searchPanel">
             <form class="searchrow" id="searchForm" action="#">
+              <input id="senderInput" maxlength="30" placeholder="ชื่อ / โต๊ะ">
               <input id="searchInput" type="search" enterkeyhint="search" autocomplete="off" placeholder="ชื่อเพลง / ลิงก์ YouTube">
               <button type="submit" class="btn primary" id="searchBtn">ค้นหา</button>
             </form>
             <div class="scroll">
-              <input id="senderInput" maxlength="30" placeholder="ชื่อคุณ / เลขโต๊ะ (ไม่บังคับ)">
               <div class="rules" id="ruleHint"></div>
 
-              <!-- โหมดแนะนำ (แสดงเมื่อยังไม่ได้ค้นหา) -->
+              <!-- โหมดแนะนำ -->
               <section id="recommendSection">
                 <div class="feed-heading">
                   <div><strong>เพลงแนะนำ</strong><small>เลือกฟังได้เลย ไม่ต้องค้นหา</small></div>
@@ -345,7 +420,7 @@ body.tv .tvexit{display:block;min-height:36px;background:none;color:var(--muted)
                 </div>
               </section>
 
-              <!-- โหมดผลการค้นหา (แทนที่เพลงแนะนำทันทีเมื่อกดค้นหา) -->
+              <!-- โหมดผลการค้นหา (แทนที่เพลงแนะนำทันที) -->
               <section id="searchResultsSection" class="hidden">
                 <div class="feed-heading">
                   <div><strong id="searchResultsTitle">ผลการค้นหา</strong><small id="searchResultsSub"></small></div>
@@ -361,6 +436,9 @@ body.tv .tvexit{display:block;min-height:36px;background:none;color:var(--muted)
             <div class="qrbox" id="qrcode"></div>
             <button type="button" class="btn wide" id="copyLinkBtn">📋 คัดลอกลิงก์ห้อง</button>
             <button type="button" class="tvexit" id="tvExitBtn">✕ ออกจากจอทีวี</button>
+            <div class="share-admin-wrap">
+              <button type="button" class="btn" id="adminBtn" aria-label="ผู้ดูแลห้อง">🔑 ผู้ดูแล</button>
+            </div>
           </div>
         </div>
       </div>
@@ -657,8 +735,8 @@ function updateAdminUI() {
   const inRoom = $("room").classList.contains("active");
   document.body.classList.toggle("in-room", inRoom);
   document.body.classList.toggle("admin-room", !!(isAdmin && inRoom));
-  $("adminBtn").textContent = isAdmin ? "⚙️" : "🔑 ผู้ดูแล";
-  $("adminBtn").classList.toggle("icon", isAdmin);
+  $("adminBtn").textContent = isAdmin ? "⚙️ ตั้งค่า" : "🔑 ผู้ดูแล";
+  $("adminBtn").setAttribute("aria-label", isAdmin ? "ตั้งค่าห้อง" : "โหมดผู้ดูแล");
   $("tvBtn").classList.toggle("hidden", !isAdmin || !inRoom);
   $("djBtn").classList.toggle("hidden", !isAdmin);
   $("headSub").textContent = isAdmin ? "เครื่องหลัก (ผู้ดูแล)" : "ผู้ขอเพลง";
@@ -672,7 +750,6 @@ function showView(id) {
   const inRoom = id === "room";
   document.body.classList.toggle("in-room", inRoom);
   document.body.classList.toggle("admin-room", !!(inRoom && isAdmin));
-  $("adminBtn").classList.toggle("hidden", !inRoom);
   $("tvBtn").classList.toggle("hidden", !inRoom || !isAdmin);
   $("enterRoomBtn").classList.toggle("hidden", !roomId && !pendingId);
   if (roomId) $("enterRoomBtn").textContent = "↩ กลับเข้าห้องเพลง";
