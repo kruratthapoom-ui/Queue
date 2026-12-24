@@ -27,7 +27,7 @@
   --tabbar:rgba(9,14,28,.92); --tabon:rgba(129,140,248,.18);
   --glow1:rgba(99,102,241,.28); --glow2:rgba(14,165,233,.2);
   --g1:#a5b4fc; --g2:#7dd3fc;
-  --toast:#1e293b; --toast-line:rgba(148,163,184,.32); --dj-on:#115e59; --overlay:rgba(2,6,23,.72);
+  --toast:#1e293b; --toast-line:rgba(148,163,284,.32); --dj-on:#115e59; --overlay:rgba(2,6,23,.72);
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -59,9 +59,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
   padding:10px clamp(16px,2.4vw,30px);flex-shrink:0;min-height:66px;
   background:transparent;border-bottom:1px solid transparent;
 }
-body.in-room .top{
-  background:var(--tabbar);border-bottom-color:var(--line);backdrop-filter:blur(18px);
-}
+body.in-room .top{background:var(--tabbar);border-bottom-color:var(--line);backdrop-filter:blur(18px)}
 body.admin-room .top{display:none}
 
 .brand{display:flex;align-items:center;gap:11px;font-weight:800;min-width:0;background:none;padding:0;text-align:left}
@@ -138,7 +136,7 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
 .yt-frame iframe,.yt-frame #ytPlayer{width:100%;height:100%;border:0;display:block}
 .yt-loading{height:100%;display:grid;place-items:center;color:var(--muted);padding:12px;text-align:center}
 .nowbar{
-  position:relative;display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 14px;
+  position:relative;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 14px;
   background:var(--panel);border-bottom:1px solid var(--line);
 }
 .nowbar::after{
@@ -151,7 +149,17 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
 .meta strong,.meta small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meta strong{font-size:15px;font-weight:750}
 .meta small{color:var(--muted);font-size:12px}
-.round{width:42px;height:42px;border-radius:50%;flex-shrink:0;font-size:17px;background:var(--panel2);border:1px solid var(--line);transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .16s ease}
+.live-row{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}
+.live-badge{
+  display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;
+  font-size:11px;font-weight:800;line-height:1.5;
+  background:rgba(13,148,136,.14);color:var(--green);
+}
+.live-badge.paused{background:rgba(180,83,9,.14);color:var(--warn)}
+.live-badge.offline{background:rgba(225,29,72,.14);color:var(--danger)}
+.live-count{font-size:11px;color:var(--muted);font-weight:600}
+
+.round{width:40px;height:40px;border-radius:50%;flex-shrink:0;font-size:16px;background:var(--panel2);border:1px solid var(--line);transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .16s ease}
 .round:active:not(:disabled){transform:translateY(-4px) scale(1.06);box-shadow:0 10px 22px rgba(91,70,246,.26)}
 .status{padding:3px 14px;font-size:12px;color:var(--green);background:var(--panel)}
 .status:empty{display:none}
@@ -163,13 +171,16 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
 .sidecol{display:contents}
 .panel{display:none;flex:1 1 0;min-height:0;flex-direction:column;overflow:hidden;background:var(--panel)}
 .panel.active{display:flex}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;flex-shrink:0;min-height:52px}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;flex-shrink:0;min-height:52px}
 .panel-head strong{margin-right:auto;font-size:15px}
 .scroll{flex:1 1 0;min-height:0;overflow-y:auto;padding:0 14px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
-.item{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--divider)}
+.item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--divider)}
 .item .meta strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
-.num{width:24px;text-align:center;color:var(--muted);font-weight:800;flex-shrink:0}
-.del{width:44px;height:44px;border-radius:12px;background:rgba(225,29,72,.1);color:var(--danger);flex-shrink:0;font-size:18px;transition:transform .16s cubic-bezier(.22,1,.36,1)}
+.num{width:22px;text-align:center;color:var(--muted);font-weight:800;flex-shrink:0;font-size:14px}
+.move-btns{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.move{width:34px;height:22px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);font-size:11px;line-height:1;transition:transform .14s ease}
+.move:active:not(:disabled){transform:translateY(-2px) scale(1.06)}
+.del{min-width:42px;height:40px;padding:0 10px;border-radius:11px;background:rgba(225,29,72,.1);color:var(--danger);flex-shrink:0;font-size:13px;font-weight:750;transition:transform .16s cubic-bezier(.22,1,.36,1)}
 .del:active:not(:disabled){transform:translateY(-4px) scale(1.06)}
 .empty{padding:24px 8px;text-align:center;color:var(--muted)}
 .djbtn.on{background:var(--dj-on);border-color:var(--green)}
@@ -266,7 +277,7 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
   .tab{min-height:66px;font-size:14.5px}
   .qrbox{width:min(260px,34vh)}
 }
-body.tv .top,body.tv .tabbar,body.tv #searchPanel,body.tv #queuePanel .btn,body.tv .del,body.tv .share-actions{display:none!important}
+body.tv .top,body.tv .tabbar,body.tv #searchPanel,body.tv #queuePanel .btn,body.tv .del,body.tv .move-btns,body.tv .share-actions{display:none!important}
 body.tv #room.active{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,26vw,440px);grid-template-rows:auto minmax(0,1fr);padding:0}
 body.tv .stage{grid-column:1;grid-row:1/3;max-height:none;display:flex;flex-direction:column;border:0;border-radius:0}
 body.tv .yt-frame{flex:1;max-height:none;aspect-ratio:auto}
@@ -349,7 +360,12 @@ body.tv .tvexit{display:block;min-height:36px;background:none;color:var(--muted)
           <div class="meta">
             <strong id="nowTitle">กำลังเชื่อมต่อ...</strong>
             <small id="nowSub"></small>
+            <div class="live-row">
+              <span class="live-badge" id="hostBadge">กำลังซิงก์...</span>
+              <span class="live-count" id="liveQueueText"></span>
+            </div>
           </div>
+          <button type="button" class="round hidden" id="prevBtn" aria-label="ย้อนกลับไปเล่นเพลงก่อนหน้า">⏮</button>
           <button type="button" class="round hidden" id="playBtn" aria-label="เล่นหรือหยุดชั่วคราว">⏸</button>
           <button type="button" class="round hidden" id="nextBtn" aria-label="ข้ามเพลง">⏭</button>
         </div>
@@ -465,7 +481,7 @@ const searchCache = new Map();
 
 const DEFAULT_SETTINGS = { maxPerUser: 3, cooldown: 0, noDuplicate: true, allowCreate: false, djOn: false, djVibe: "history", djInterrupt: true };
 const DJ_QUERIES = { thai: "เพลงไทยฮิต official mv", lukthung: "เพลงลูกทุ่งฮิต official mv", chill: "เพลงไทยชิลๆ ฟังสบาย official", party: "เพลงไทยสนุก ปาร์ตี้ official mv" };
-let recentIds = [], djFails = 0, djWaitUntil = 0, adding = false, pendingId = null, pruning = false, adminPlaying = false, playTick = null, homeAllowCreate = null;
+let recentIds = [], djFails = 0, djWaitUntil = 0, adding = false, pendingId = null, pruning = false, adminPlaying = false, playTick = null, homeAllowCreate = null, movingQueue = false;
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -508,7 +524,9 @@ function normalizeRoom(data) {
   const list = o => Object.keys(o || {}).filter(k => o[k]).sort().map(k => ({ ...o[k], key: k }));
   return {
     settings: { ...DEFAULT_SETTINGS, ...(data.settings || {}) },
-    history: list(data.history), name: data.name || "Music Room",
+    history: list(data.history),
+    prevSongs: list(data.prevSongs),
+    name: data.name || "Music Room",
     playing: !!data.playing, playingAt: Number(data.playingAt) || 0,
     pin: String(data.pin || "1234"), now,
     queue: keys.map(k => ({ ...q[k], key: k, uid: songUid(q[k]) }))
@@ -556,12 +574,53 @@ async function advance() {
     const head = room.queue[0];
     if (!head && !pick && !room.now) { ensurePlayer(); stopPlayer(); return; }
     const patch = { now: pick };
+    if (room.now && !room.now.dj && room.now.videoId) {
+      const { uid, ...prevSong } = room.now;
+      await write(`${id}/prevSongs`, "POST", { ...prevSong, playedAt: Date.now() });
+    }
     if (head) { const { key, ...song } = head; patch.now = song; patch["queue/" + key] = null; }
     await write(id, "PATCH", patch); finishedUid = null; await pull();
   } catch (e) { setStatus("เลื่อนคิวไม่สำเร็จ กำลังลองใหม่...", "warn"); }
   finally { advancing = false; }
   if (room && (room.now || room.queue.length)) reconcile();
 }
+
+async function playPreviousSong() {
+  if (!isAdmin || !room || !room.prevSongs.length || advancing) return;
+  const last = room.prevSongs[room.prevSongs.length - 1];
+  const patch = { now: { title: last.title, artist: last.artist, art: last.art || "", videoId: last.videoId, by: last.by || "", cid: last.cid || "", uid: "prev_" + Date.now() } };
+  patch[`prevSongs/${last.key}`] = null;
+  if (room.now && !room.now.dj && room.now.videoId) {
+    const newKey = "q_" + Date.now();
+    const { uid, ...cur } = room.now;
+    patch[`queue/${newKey}`] = cur;
+  }
+  try {
+    await write(roomId, "PATCH", patch);
+    loadedUid = null;
+    finishedUid = null;
+    toast("ย้อนกลับไปเพลงก่อนหน้าแล้ว");
+    await refresh();
+  } catch (e) { toast("ย้อนกลับไม่สำเร็จ"); }
+}
+
+async function moveQueueItem(index, dir) {
+  if (!isAdmin || !room || movingQueue) return;
+  const targetIndex = index + dir;
+  if (targetIndex < 0 || targetIndex >= room.queue.length) return;
+  const a = room.queue[index];
+  const b = room.queue[targetIndex];
+  if (!a || !b) return;
+  movingQueue = true;
+  try {
+    const { key: ka, uid: ua, ...sa } = a;
+    const { key: kb, uid: ub, ...sb } = b;
+    await write(`${roomId}/queue`, "PATCH", { [ka]: sb, [kb]: sa });
+    await refresh();
+  } catch (e) { toast("ย้ายคิวไม่สำเร็จ"); }
+  finally { movingQueue = false; }
+}
+
 async function pickDjSong() {
   const any = a => a[Math.floor(Math.random() * a.length)];
   const fresh = a => a.filter(t => t.videoId && !recentIds.includes(t.videoId));
@@ -584,6 +643,7 @@ async function recordHistory(song) {
 async function prune() {
   if (pruning) return; const patch = {};
   if (room.history.length > 50) room.history.slice(0, -50).forEach(x => { patch[`history/${x.key}`] = null; });
+  if (room.prevSongs.length > 20) room.prevSongs.slice(0, -20).forEach(x => { patch[`prevSongs/${x.key}`] = null; });
   if (!Object.keys(patch).length) return; pruning = true;
   try { await write(roomId, "PATCH", patch); } catch (e) {} pruning = false;
 }
@@ -643,10 +703,13 @@ function loadSong(song) {
 }
 function showTapToPlay() { if (isAdmin) { $("tapPlayBtn").classList.remove("hidden"); setStatus("แตะปุ่มสีเขียวเพื่อเริ่มเล่นเพลง", "warn"); } }
 function setPlaying(v) {
-  if (!isAdmin || !roomId || v === adminPlaying) return;
-  adminPlaying = v; clearInterval(playTick); playTick = null;
+  if (!isAdmin || !roomId) return;
+  const changed = v !== adminPlaying;
+  adminPlaying = v;
+  clearInterval(playTick); playTick = null;
   const id = roomId, send = () => db(id, "PATCH", { playing: adminPlaying, playingAt: Date.now() }).catch(() => {});
-  send(); if (v) playTick = setInterval(send, 15000);
+  if (changed) send();
+  playTick = setInterval(send, 15000);
 }
 function stopPlayer() {
   setPlaying(false); clearTimeout(errorTimer); clearTimeout(playCheckTimer); $("tapPlayBtn").classList.add("hidden");
@@ -666,37 +729,73 @@ async function keepAwake() {
 const artHtml = song => song && song.art ? `<img src="${escapeHtml(song.art)}" alt="" onerror="this.replaceWith('♫')">` : "♫";
 const byText = song => song.by ? ` · ${escapeHtml(song.by)}` : "";
 
+function renderHostStatus() {
+  const badge = $("hostBadge");
+  const countEl = $("liveQueueText");
+  if (!room) return;
+  const qLen = room.queue.length;
+  countEl.textContent = qLen ? `รอในคิว ${qLen} เพลง` : "คิวว่าง";
+
+  const age = room.playingAt ? Date.now() - room.playingAt : Infinity;
+  const hostOnline = isAdmin || age < 45000;
+
+  if (!hostOnline) {
+    badge.textContent = "เครื่องหลักอาจออฟไลน์";
+    badge.className = "live-badge offline";
+  } else if (room.playing) {
+    badge.textContent = "● กำลังเล่น";
+    badge.className = "live-badge";
+  } else {
+    badge.textContent = "❚❚ หยุดชั่วคราว";
+    badge.className = "live-badge paused";
+  }
+}
+
 function render() {
   if (!room) return;
   const snapshot = JSON.stringify([room, isAdmin]);
-  if (snapshot === lastRender) return;
-  lastRender = snapshot;
+  if (snapshot !== lastRender) {
+    lastRender = snapshot;
 
-  $("headTitle").textContent = room.name;
-  $("queueCount").textContent = room.queue.length;
-  $("tabCount").textContent = room.queue.length || "";
+    $("headTitle").textContent = room.name;
+    $("queueCount").textContent = room.queue.length;
+    $("tabCount").textContent = room.queue.length || "";
 
-  const now = room.now;
-  $("nowCover").innerHTML = artHtml(now);
-  $("nowTitle").textContent = now ? now.title : "ยังไม่มีเพลง";
-  $("nowSub").innerHTML = now ? (now.dj ? "🤖 ดีเจเลือกให้ · " : "") + escapeHtml(now.artist) + byText(now) : "กดแท็บ “ขอเพลง” เพื่อเพิ่มเพลงแรก";
-  $("djBtn").textContent = "🤖 ดีเจ: " + (room.settings.djOn ? "เปิด" : "ปิด");
-  $("djBtn").classList.toggle("on", room.settings.djOn);
-  const mine = [now, ...room.queue].filter(s => s && s.cid === clientId).length;
-  $("ruleHint").textContent = !isAdmin && room.settings.maxPerUser ? `เพลงของคุณ ${mine}/${room.settings.maxPerUser}` : "";
-  updateCreateBtn();
-  $("playBtn").classList.toggle("hidden", !isAdmin || !now);
-  $("nextBtn").classList.toggle("hidden", !isAdmin || !now);
+    const now = room.now;
+    $("nowCover").innerHTML = artHtml(now);
+    $("nowTitle").textContent = now ? now.title : "ยังไม่มีเพลง";
+    $("nowSub").innerHTML = now ? (now.dj ? "🤖 ดีเจเลือกให้ · " : "") + escapeHtml(now.artist) + byText(now) : "กดแท็บ “ขอเพลง” เพื่อเพิ่มเพลงแรก";
+    $("djBtn").textContent = "🤖 ดีเจ: " + (room.settings.djOn ? "เปิด" : "ปิด");
+    $("djBtn").classList.toggle("on", room.settings.djOn);
+    const mine = [now, ...room.queue].filter(s => s && s.cid === clientId).length;
+    $("ruleHint").textContent = !isAdmin && room.settings.maxPerUser ? `เพลงของคุณ ${mine}/${room.settings.maxPerUser}` : "";
+    updateCreateBtn();
+    $("prevBtn").classList.toggle("hidden", !isAdmin || !room.prevSongs.length);
+    $("playBtn").classList.toggle("hidden", !isAdmin || !now);
+    $("nextBtn").classList.toggle("hidden", !isAdmin || !now);
 
-  $("queueList").innerHTML = room.queue.length
-    ? room.queue.map((s, i) => `
-      <div class="item">
-        <div class="num">${i + 1}</div>
-        <div class="cover">${artHtml(s)}</div>
-        <div class="meta"><strong>${escapeHtml(s.title)}</strong><small>${escapeHtml(s.artist)}${byText(s)}</small></div>
-        ${isAdmin ? `<button type="button" class="del" data-del="${escapeHtml(s.key)}" aria-label="ลบเพลง">✕</button>` : ""}
-      </div>`).join("")
-    : `<div class="empty">ยังไม่มีเพลงรอในคิว</div>`;
+    $("queueList").innerHTML = room.queue.length
+      ? room.queue.map((s, i) => {
+        const canCancelOwn = !isAdmin && s.cid && s.cid === clientId;
+        const adminControls = isAdmin ? `
+          <div class="move-btns">
+            <button type="button" class="move" data-move="${i}:-1" ${i === 0 ? "disabled" : ""} aria-label="ย้ายขึ้น">▲</button>
+            <button type="button" class="move" data-move="${i}:1" ${i === room.queue.length - 1 ? "disabled" : ""} aria-label="ย้ายลง">▼</button>
+          </div>
+          <button type="button" class="del" data-del="${escapeHtml(s.key)}" aria-label="ลบเพลง">✕</button>` : "";
+        const ownControl = canCancelOwn
+          ? `<button type="button" class="del" data-cancel="${escapeHtml(s.key)}" aria-label="ยกเลิกเพลงของฉัน">ยกเลิก</button>` : "";
+        return `
+          <div class="item">
+            <div class="num">${i + 1}</div>
+            <div class="cover">${artHtml(s)}</div>
+            <div class="meta"><strong>${escapeHtml(s.title)}</strong><small>${escapeHtml(s.artist)}${byText(s)}</small></div>
+            ${adminControls}${ownControl}
+          </div>`;
+      }).join("")
+      : `<div class="empty">ยังไม่มีเพลงรอในคิว</div>`;
+  }
+  renderHostStatus();
 }
 
 function updateAdminUI() {
@@ -759,14 +858,14 @@ function generateQR() {
   $("qrcode").innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(url)}" alt="QR Code">`;
   $("qrcode").firstChild.onerror = () => { $("qrcode").textContent = "สร้าง QR ไม่ได้ ใช้ปุ่มคัดลอกลิงก์แทน"; };
 }
-function enterRoom(id) {
+function enterRoom(id, defaultTab = "queuePanel") {
   if (!/^[A-Za-z0-9_-]+$/.test(id) || id === roomId) return showView("room");
   if (roomId) stopPlayer();
   epoch++; roomId = id; pendingId = null; room = null; lastRender = ""; recentIds = []; finishedUid = retriedUid = null;
   isAdmin = store.get("qrmusic_admin_" + id) === "1";
   showView("room"); updateAdminUI(); generateQR();
-  if (isAdmin) ensurePlayer();
-  showTab("queuePanel"); sync().then(schedulePoll);
+  if (isAdmin) { ensurePlayer(); setPlaying(false); }
+  showTab(defaultTab); sync().then(schedulePoll);
 }
 async function createRoom() {
   const btn = $("createRoomBtn"), name = $("roomNameInput").value.trim() || "Music Room", pin = $("adminPinInput").value.trim() || "1234";
@@ -774,18 +873,32 @@ async function createRoom() {
   btn.disabled = true; btn.textContent = "กำลังสร้างห้อง...";
   try {
     await write(id, "PUT", { name, pin }); store.set("qrmusic_admin_" + id, "1");
-    enterRoom(id); location.hash = id; showTab("searchPanel"); toast("สร้างห้องแล้ว เพิ่มเพลงได้เลย");
+    enterRoom(id, "searchPanel"); location.hash = id; toast("สร้างห้องแล้ว เพิ่มเพลงได้เลย");
   } catch (e) { alert("เชื่อมต่อ Firebase ไม่ได้"); }
   finally { btn.disabled = false; btn.textContent = "เปิดห้องและรับ QR Code"; }
 }
-async function removeSong(key) { if (!isAdmin) return; try { await write(`${roomId}/queue/${encodeURIComponent(key)}`, "DELETE"); toast("ลบเพลงแล้ว"); } catch (e) {} refresh(); }
+async function removeSong(key) {
+  if (!isAdmin) return;
+  try { await write(`${roomId}/queue/${encodeURIComponent(key)}`, "DELETE"); toast("ลบเพลงแล้ว"); } catch (e) {}
+  refresh();
+}
+async function cancelOwnSong(key) {
+  if (!room || !key) return;
+  const target = room.queue.find(s => s.key === key && s.cid === clientId);
+  if (!target) return toast("ยกเลิกได้เฉพาะเพลงของคุณ");
+  try {
+    await write(`${roomId}/queue/${encodeURIComponent(key)}`, "DELETE");
+    toast("ยกเลิกเพลงของคุณแล้ว");
+  } catch (e) { toast("ยกเลิกไม่สำเร็จ"); }
+  refresh();
+}
 async function clearQueue() { if (!isAdmin || !confirm("ล้างคิวทั้งหมด?")) return; try { await write(roomId, "PATCH", { now: null, queue: null }); finishedUid = null; toast("ล้างคิวแล้ว"); } catch (e) {} refresh(); }
 function adminButton() {
   if (isAdmin) return openSettings();
   if (!room) return toast("กำลังโหลดห้อง ลองอีกครั้ง");
   const p = prompt("ใส่รหัสผู้ดูแลห้อง:"); if (p === null) return;
   if (p.trim() !== room.pin) return toast("รหัสไม่ถูกต้อง");
-  isAdmin = true; store.set("qrmusic_admin_" + roomId, "1"); ensurePlayer(); toast("เครื่องนี้เป็นเครื่องหลักแล้ว");
+  isAdmin = true; store.set("qrmusic_admin_" + roomId, "1"); ensurePlayer(); setPlaying(false); toast("เครื่องนี้เป็นเครื่องหลักแล้ว");
   lastRender = ""; updateAdminUI(); render(); reconcile();
 }
 function logoutAdmin() {
@@ -981,7 +1094,7 @@ document.addEventListener("touchend", e => {
 
 $("brandBtn").onclick = () => showView("home");
 $("goCreateBtn").onclick = () => showView("create");
-$("enterRoomBtn").onclick = () => { if (roomId) { showView("room"); updateAdminUI(); } else if (pendingId) enterRoom(pendingId); };
+$("enterRoomBtn").onclick = () => { if (roomId) { showView("room"); updateAdminUI(); } else if (pendingId) enterRoom(pendingId, "searchPanel"); };
 $("createRoomBtn").onclick = createRoom;
 $("adminBtn").onclick = adminButton;
 $("logoutBtn").onclick = logoutAdmin;
@@ -999,6 +1112,7 @@ $("tvBtn").onclick = () => setTv(true);
 $("tvExitBtn").onclick = () => setTv(false);
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) document.body.classList.remove("tv"); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") setTv(false); });
+$("prevBtn").onclick = playPreviousSong;
 $("playBtn").onclick = togglePlay;
 $("nextBtn").onclick = finishCurrent;
 $("tapPlayBtn").onclick = tapPlay;
@@ -1016,18 +1130,33 @@ $("recommendGrid").onclick = e => {
   const add = e.target.closest("[data-recommend-add]");
   if (add) addSong(Number(add.dataset.recommendAdd), add, recommendationTracks);
 };
-$("queueList").onclick = e => { const del = e.target.closest("[data-del]"); if (del) removeSong(del.dataset.del); };
+$("queueList").onclick = e => {
+  const del = e.target.closest("[data-del]");
+  if (del) return removeSong(del.dataset.del);
+  const cancel = e.target.closest("[data-cancel]");
+  if (cancel) return cancelOwnSong(cancel.dataset.cancel);
+  const move = e.target.closest("[data-move]");
+  if (move) {
+    const [idx, dir] = move.dataset.move.split(":").map(Number);
+    moveQueueItem(idx, dir);
+  }
+};
 document.querySelectorAll(".tab").forEach(t => { t.onclick = () => { if (t.dataset.tab && $(t.dataset.tab)) showTab(t.dataset.tab); }; });
 $("senderInput").value = store.get("qrmusic_sender") || "";
 
-function onHash() { const id = location.hash.slice(1).trim(); if (id) enterRoom(id); }
+function onHash() {
+  const id = location.hash.slice(1).trim();
+  if (!id) return;
+  const isHost = store.get("qrmusic_admin_" + id) === "1";
+  enterRoom(id, isHost ? "queuePanel" : "searchPanel");
+}
 function start() {
   const id = location.hash.slice(1).trim();
   if (!/^[A-Za-z0-9_-]+$/.test(id)) return showView("home");
-  if (store.get("qrmusic_admin_" + id) === "1") return enterRoom(id);
-  pendingId = id; homeAllowCreate = null; showView("home");
+  if (store.get("qrmusic_admin_" + id) === "1") return enterRoom(id, "queuePanel");
+  // สแกน QR มาให้เข้าห้องและเปิดหน้าขอเพลงทันที
+  enterRoom(id, "searchPanel");
   db(id).then(d => {
-    if (pendingId !== id) return;
     if (d && d.name) $("welcomeSub").textContent = "สู่ห้อง " + d.name;
     homeAllowCreate = !d || !!(d.settings && d.settings.allowCreate);
     updateCreateBtn();
