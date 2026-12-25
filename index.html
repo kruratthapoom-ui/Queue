@@ -20,16 +20,17 @@
   --shadow:0 8px 24px rgba(15,23,42,.06);
   color-scheme:light;
 }
+/* โหมดทึบ: เปลี่ยนเป็นสีเทาทึบ (Neutral Dark Gray) ไม่ใช่น้ำเงินกรม */
 :root[data-theme="dark"]{
-  --bg:#070b18; --panel:rgba(15,23,42,.92); --panel2:#1b2846; --line:rgba(148,163,184,.18);
-  --text:#f8fafc; --muted:#94a3b8; --purple:#818cf8; --blue:#38bdf8;
+  --bg:#121212; --panel:rgba(28,28,28,.96); --panel2:#2a2a2a; --line:rgba(255,255,255,.12);
+  --text:#f3f4f6; --muted:#a1a1aa; --purple:#818cf8; --blue:#38bdf8;
   --green:#2dd4bf; --danger:#fb7185; --warn:#fbbf24;
-  --input:rgba(9,14,28,.92); --divider:rgba(148,163,184,.12);
-  --tabbar:rgba(9,14,28,.96); --tabon:rgba(129,140,248,.18);
-  --glow1:rgba(99,102,241,.26); --glow2:rgba(14,165,233,.18);
-  --g1:#a5b4fc; --g2:#7dd3fc;
-  --toast:#1e293b; --toast-line:rgba(148,163,184,.32); --dj-on:#115e59; --overlay:rgba(2,6,23,.72);
-  --shadow:0 10px 28px rgba(2,6,23,.35);
+  --input:#1f1f1f; --divider:rgba(255,255,255,.1);
+  --tabbar:rgba(22,22,22,.96); --tabon:rgba(255,255,255,.12);
+  --glow1:rgba(255,255,255,.04); --glow2:rgba(255,255,255,.03);
+  --g1:#e4e4e7; --g2:#a1a1aa;
+  --toast:#27272a; --toast-line:rgba(255,255,255,.18); --dj-on:#134e4a; --overlay:rgba(0,0,0,.75);
+  --shadow:0 10px 28px rgba(0,0,0,.45);
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -77,7 +78,7 @@ body.admin-room .top{display:none}
 .btn{
   min-height:46px;padding:10px 16px;border-radius:14px;
   background:var(--panel);border:1px solid var(--line);font-weight:700;white-space:nowrap;
-  box-shadow:0 4px 12px rgba(15,23,42,.05),inset 0 1px 0 rgba(255,255,255,.6);
+  box-shadow:0 4px 12px rgba(15,23,42,.05),inset 0 1px 0 rgba(255,255,255,.08);
   transition:transform .16s cubic-bezier(.22,1,.36,1),box-shadow .16s ease,filter .16s ease;
 }
 .btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px rgba(91,70,246,.14)}
@@ -131,31 +132,42 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
 }
 .stage{position:relative;flex:0 0 auto;width:100%;max-height:44vh;background:var(--panel);border-bottom:1px solid var(--line)}
 .stage-tools{position:absolute;z-index:8;right:12px;top:12px;display:flex;gap:8px}
-.stage-tools .btn{backdrop-filter:blur(12px);background:rgba(15,23,42,.82);border-color:rgba(255,255,255,.22);color:#fff}
+.stage-tools .btn{backdrop-filter:blur(12px);background:rgba(24,24,27,.84);border-color:rgba(255,255,255,.2);color:#fff}
 .yt-frame{width:100%;aspect-ratio:16/9;min-height:140px;max-height:34vh;background:#000;overflow:hidden}
 .yt-frame iframe,.yt-frame #ytPlayer{width:100%;height:100%;border:0;display:block}
 .yt-loading{height:100%;display:grid;place-items:center;color:var(--muted);padding:12px;text-align:center}
+
+/* แถบแสดงเพลงกำลังเล่น: กระชับเหลือ 2 บรรทัดพอดี */
 .nowbar{
-  position:relative;display:flex;align-items:center;gap:10px;min-height:66px;padding:9px 14px;
+  position:relative;display:flex;align-items:center;gap:10px;min-height:58px;padding:8px 14px;
   background:var(--panel);border-bottom:1px solid var(--line);
 }
 .nowbar::after{
   content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
   background:linear-gradient(90deg,var(--purple),var(--blue),var(--green));opacity:.7;
 }
-.cover{width:46px;height:46px;border-radius:12px;flex-shrink:0;overflow:hidden;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff}
+.cover{width:42px;height:42px;border-radius:11px;flex-shrink:0;overflow:hidden;display:grid;place-items:center;font-size:19px;background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff}
 .cover img{width:100%;height:100%;object-fit:cover}
 .meta{flex:1;min-width:0}
-.meta strong,.meta small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta strong{font-size:15px;font-weight:750}
-.meta small{color:var(--muted);font-size:12px}
-.live-row{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}
-.live-badge{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(13,148,136,.14);color:var(--green)}
-.live-badge.paused{background:rgba(180,83,9,.14);color:var(--warn)}
-.live-badge.offline{background:rgba(225,29,72,.14);color:var(--danger)}
-.live-count{font-size:11px;color:var(--muted);font-weight:600}
+.meta strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:750;line-height:1.3}
+.meta-subrow{
+  display:flex;align-items:center;gap:6px;margin-top:2px;min-width:0;
+  white-space:nowrap;overflow:hidden;
+}
+.meta-subrow small{
+  color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;
+}
+.live-badge{
+  flex-shrink:0;display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:999px;
+  font-size:10.5px;font-weight:800;line-height:1.45;
+  background:rgba(13,148,136,.15);color:var(--green);
+}
+.live-badge.paused{background:rgba(180,83,9,.16);color:var(--warn)}
+.live-badge.offline{background:rgba(225,29,72,.16);color:var(--danger)}
+.live-dot{color:var(--muted);font-size:11px;flex-shrink:0}
+.live-count{font-size:11.5px;color:var(--muted);font-weight:600;flex-shrink:0}
 
-.round{width:40px;height:40px;border-radius:50%;flex-shrink:0;font-size:16px;background:var(--panel2);border:1px solid var(--line)}
+.round{width:38px;height:38px;border-radius:50%;flex-shrink:0;font-size:15px;background:var(--panel2);border:1px solid var(--line)}
 .status{padding:3px 14px;font-size:12px;color:var(--green);background:var(--panel)}
 .status:empty{display:none}
 .status.warn{color:var(--warn)}
@@ -171,6 +183,7 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
 .scroll{flex:1 1 0;min-height:0;overflow-y:auto;padding:0 14px 16px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--divider)}
 .item .meta strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
+.item .meta small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .num{width:24px;text-align:center;color:var(--muted);font-weight:800;flex-shrink:0;font-size:14px}
 .move-btns{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
 .move{width:34px;height:22px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);font-size:11px;line-height:1}
@@ -197,7 +210,7 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
 .video-thumb img{display:block;width:100%;height:100%;object-fit:cover}
 .video-play{
   position:absolute;right:8px;bottom:8px;width:28px;height:28px;display:grid;place-items:center;
-  border-radius:50%;color:#fff;background:rgba(15,23,42,.76);font-size:11px;backdrop-filter:blur(6px);
+  border-radius:50%;color:#fff;background:rgba(24,24,27,.76);font-size:11px;backdrop-filter:blur(6px);
 }
 .video-info{min-width:0;padding:10px 11px 4px;flex:1}
 .video-info strong{
@@ -224,7 +237,6 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
 .share-actions #copyLinkBtn{flex:1 1 200px}
 .share-admin-wrap{flex:0 0 auto}
 
-/* แถบเมนูล่าง: ติดขอบล่างสุด ย่อขนาดลง และแยกปุ่ม "ขอเพลง" เป็นสี่เหลี่ยมมน */
 .tabbar{
   position:fixed;z-index:30;left:0;right:0;bottom:0;
   display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;
@@ -242,7 +254,6 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
 .tab.active{color:var(--purple);background:var(--tabon)}
 .tab:active{transform:scale(.96)}
 
-/* ปุ่ม "ขอเพลง" แยกออกมาเป็นกรอบสี่เหลี่ยมมนชัดเจน */
 .tab-search{
   min-width:108px;min-height:40px;padding:4px 16px;
   border-radius:14px;border:1.5px solid var(--purple);
@@ -257,16 +268,16 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
   box-shadow:0 6px 18px rgba(91,70,246,.28);
 }
 
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;background:var(--toast);color:#fff;border:1px solid var(--toast-line);padding:11px 16px;border-radius:14px;display:none;z-index:99;text-align:center;pointer-events:none;box-shadow:0 12px 30px rgba(2,6,23,.3)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;background:var(--toast);color:#fff;border:1px solid var(--toast-line);padding:11px 16px;border-radius:14px;display:none;z-index:99;text-align:center;pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.35)}
 .modal{position:fixed;inset:0;background:var(--overlay);z-index:90;display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(6px)}
-.sheet{background:var(--panel);border:1px solid var(--line);border-radius:22px;width:100%;max-width:460px;max-height:100%;overflow-y:auto;padding:18px;box-shadow:0 24px 64px rgba(2,6,23,.28)}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:22px;width:100%;max-width:460px;max-height:100%;overflow-y:auto;padding:18px;box-shadow:0 24px 64px rgba(0,0,0,.4)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--divider)}
 .row select{max-width:55%;min-height:42px}
 .row input[type=checkbox]{width:26px;height:26px;accent-color:var(--purple)}
 .sheet .btn{margin-top:10px}
 .themeseg{display:flex;gap:6px}
 .themeseg button{min-height:42px;padding:6px 12px;border-radius:11px;background:var(--panel2);border:1px solid var(--line);font-weight:700}
-.themeseg button.on{background:linear-gradient(115deg,var(--purple),var(--blue));color:#fff}
+.themeseg button.on{background:linear-gradient(115deg,var(--purple),var(--blue));color:#fff;border-color:transparent}
 .tvexit{display:none}
 .icon{width:46px;padding:0}
 
@@ -287,7 +298,6 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
   .tabbar{max-width:1400px;margin:0 auto;left:20px;right:20px;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0}
 }
 
-/* โหมดจอทีวี / เต็มจอบนคอมพิวเตอร์ */
 body.tv .top,body.tv .tabbar,body.tv #searchPanel,body.tv #queuePanel .btn,body.tv .del,body.tv .move-btns,body.tv .share-actions{display:none!important}
 body.tv #room.active{display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,24vw,360px);grid-template-rows:minmax(0,1fr) auto;padding:0;gap:0}
 body.tv .stage{grid-column:1;grid-row:1/3;max-height:none;display:flex;flex-direction:column;border:0;border-radius:0}
@@ -299,7 +309,7 @@ body.tv #sharePanel{display:flex!important;flex:0 0 auto;overflow:visible;paddin
 body.tv #sharePanel .qrbox{width:min(200px,20vw,28vh);height:auto;aspect-ratio:1;padding:8px;margin:0 auto}
 body.tv .tvexit{display:block;min-height:34px;background:none;color:var(--muted);font-size:13px;font-weight:700}
 
-#intro{position:fixed;inset:0;z-index:300;background:radial-gradient(circle at 50% 45%,#1e1b4b 0,#090f22 52%,#04060e 100%);display:grid;place-items:center;animation:intro-away .75s ease 1.4s forwards;pointer-events:none}
+#intro{position:fixed;inset:0;z-index:300;background:radial-gradient(circle at 50% 45%,#27272a 0,#18181b 52%,#09090b 100%);display:grid;place-items:center;animation:intro-away .75s ease 1.4s forwards;pointer-events:none}
 .intro-core{width:94px;height:94px;border-radius:28px;display:grid;place-items:center;font-size:48px;color:#fff;background:linear-gradient(135deg,#6366f1,#0ea5e9)}
 @keyframes core-float{to{transform:translateY(-9px)}}
 @keyframes orbit-a{to{transform:rotateX(62deg) rotateY(42deg) rotateZ(45deg)}}
@@ -352,9 +362,10 @@ body.tv .tvexit{display:block;min-height:34px;background:none;color:var(--muted)
           <div class="cover" id="nowCover">♫</div>
           <div class="meta">
             <strong id="nowTitle">กำลังเชื่อมต่อ...</strong>
-            <small id="nowSub"></small>
-            <div class="live-row">
+            <div class="meta-subrow">
               <span class="live-badge" id="hostBadge">กำลังซิงก์...</span>
+              <small id="nowSub"></small>
+              <span class="live-dot" id="liveDot">•</span>
               <span class="live-count" id="liveQueueText"></span>
             </div>
           </div>
@@ -586,12 +597,13 @@ const artHtml = s => s&&s.art?`<img src="${escapeHtml(s.art)}" alt="">`:"♫";
 const byText = s => s.by?` · ${escapeHtml(s.by)}`:"";
 function renderHostStatus(){
   if(!room)return;
-  const qLen=room.queue.length;$("liveQueueText").textContent=qLen?`รอในคิว ${qLen} เพลง`:"คิวว่าง";
+  const qLen=room.queue.length;
+  $("liveQueueText").textContent=qLen?`คิว ${qLen}`:"คิวว่าง";
   const online=isAdmin||(room.playingAt&&(Date.now()-room.playingAt<45000));
   const b=$("hostBadge");
-  if(!online){b.textContent="เครื่องหลักอาจออฟไลน์";b.className="live-badge offline";}
+  if(!online){b.textContent="ออฟไลน์";b.className="live-badge offline";}
   else if(room.playing){b.textContent="● กำลังเล่น";b.className="live-badge";}
-  else{b.textContent="❚❚ หยุดชั่วคราว";b.className="live-badge paused";}
+  else{b.textContent="❚❚ หยุดอยู่";b.className="live-badge paused";}
 }
 function render(){
   if(!room)return;
@@ -600,7 +612,7 @@ function render(){
     lastRender=snap;
     $("headTitle").textContent=room.name;$("queueCount").textContent=room.queue.length;$("tabCount").textContent=room.queue.length||"";
     const now=room.now;$("nowCover").innerHTML=artHtml(now);$("nowTitle").textContent=now?now.title:"ยังไม่มีเพลง";
-    $("nowSub").innerHTML=now?escapeHtml(now.artist)+byText(now):"กดปุ่ม “ขอเพลง” เพื่อเพิ่มเพลงแรก";
+    $("nowSub").innerHTML=now?escapeHtml(now.artist)+byText(now):"กดปุ่ม “ขอเพลง”";
     $("prevBtn").classList.toggle("hidden",!isAdmin||!room.prevSongs.length);
     $("playBtn").classList.toggle("hidden",!isAdmin||!now);
     $("nextBtn").classList.toggle("hidden",!isAdmin||!now);
@@ -770,7 +782,7 @@ async function addSong(i,btn,src=results){
 function applyTheme(mode){
   const light=mode==="light";
   document.documentElement.dataset.theme=light?"light":"dark";
-  document.querySelector('meta[name="theme-color"]').content=light?"#f4f7ff":"#070b18";
+  document.querySelector('meta[name="theme-color"]').content=light?"#f4f7ff":"#121212";
   document.querySelectorAll("[data-theme-set]").forEach(b=>b.classList.toggle("on",b.dataset.themeSet===(light?"light":"dark")));
 }
 document.querySelectorAll("[data-theme-set]").forEach(b=>{b.onclick=()=>{store.set("qrmusic_theme",b.dataset.themeSet);applyTheme(b.dataset.themeSet);};});
