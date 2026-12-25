@@ -398,11 +398,7 @@ const DB_URL = "https://queue-e5d55-default-rtdb.asia-southeast1.firebasedatabas
 const SEARCH_SOURCES = [
   { type: "piped", url: "https://pipedapi.kavin.rocks" },
   { type: "piped", url: "https://pipedapi.adminforge.de" },
-  { type: "piped", url: "https://pipedapi.smnz.de" },
-  { type: "piped", url: "https://api.piped.private.coffee" },
-  { type: "invidious", url: "https://inv.nadeko.net" },
-  { type: "invidious", url: "https://invidious.nerdvpn.de" },
-  { type: "invidious", url: "https://yt.artemislena.eu" }
+  { type: "invidious", url: "https://inv.nadeko.net" }
 ];
 const $ = id => document.getElementById(id);
 let roomId = null, room = null, isAdmin = false, epoch = 0, pollTimer = null, syncing = false, advancing = false;
@@ -604,120 +600,32 @@ async function createRoom(){
   await write(id,"PUT",{name,pin});store.set("qrmusic_admin_"+id,"1");
   enterRoom(id,"searchPanel");location.hash=id;
 }
-
 const extractYouTubeId=t=>(String(t).match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/)||[])[1]||null;
 const thumb=id=>`https://i.ytimg.com/vi/${id}/mqdefault.jpg`;
-
-async function linkInfo(videoId){
-  const watch=encodeURIComponent("https://www.youtube.com/watch?v="+videoId);
-  for(const url of [
-    `https://www.youtube.com/oembed?url=${watch}&format=json`,
-    `https://noembed.com/embed?url=${watch}`
-  ]){
-    try{
-      const meta=await(await fetchTimeout(url,{},5000)).json();
-      if(meta&&meta.title)return {title:meta.title,artist:meta.author_name||"YouTube"};
-    }catch(e){}
-  }
-  return {title:"เพลงจาก YouTube ("+videoId+")",artist:"YouTube"};
-}
-
 async function querySource(s,q){
-  const url=s.type==="piped"
-    ?`${s.url}/search?q=${encodeURIComponent(q)}&filter=videos`
-    :`${s.url}/api/v1/search?q=${encodeURIComponent(q)}&type=video`;
-  const res=await fetchTimeout(url,{},6000);
-  if(!res.ok)throw new Error("source error");
-  const data=await res.json();
-  const list=s.type==="piped"
-    ?(data.items||[]).map(i=>({videoId:extractYouTubeId("https://www.youtube.com"+(i.url||"")),title:i.title,artist:i.uploaderName}))
-    :(Array.isArray(data)?data:[]).map(i=>({videoId:i.videoId,title:i.title,artist:i.author}));
-  const filtered=list.filter(t=>t.videoId).slice(0,12).map(t=>({title:t.title||"ไม่ทราบชื่อเพลง",artist:t.artist||"YouTube",art:thumb(t.videoId),videoId:t.videoId}));
-  if(!filtered.length)throw new Error("empty");
-  return filtered;
+  const url=s.type==="piped"?`${s.url}/search?q=${encodeURIComponent(q)}&filter=videos`:`${s.url}/api/v1/search?q=${encodeURIComponent(q)}&type=video`;
+  const data=await(await fetchTimeout(url,{},6000)).json();
+  const list=s.type==="piped"?(data.items||[]).map(i=>({videoId:extractYouTubeId("https://www.youtube.com"+(i.url||"")),title:i.title,artist:i.uploaderName})):(data||[]).map(i=>({videoId:i.videoId,title:i.title,artist:i.author}));
+  return list.filter(t=>t.videoId).slice(0,12).map(t=>({...t,art:thumb(t.videoId)}));
 }
-
 async function findTracks(q){
   if(searchCache.has(q))return searchCache.get(q);
-  try{
-    const r=await Promise.any(SEARCH_SOURCES.map(s=>querySource(s,q)));
-    if(r&&r.length){searchCache.set(q,r);return r;}
-  }catch(e){}
-  return [];
+  try{const r=await Promise.any(SEARCH_SOURCES.map(s=>querySource(s,q)));searchCache.set(q,r);return r;}catch(e){return[];}
 }
-
 function cardHtml(song,attr,i){
   return `<article class="video-card"><div class="video-thumb"><img src="${escapeHtml(song.art||thumb(song.videoId))}" alt="" loading="lazy"><span class="video-play">▶</span></div><div class="video-info"><strong>${escapeHtml(song.title)}</strong><small>${escapeHtml(song.artist||"YouTube")}</small></div><button type="button" class="video-add" ${attr}="${i}">＋ เพิ่มเข้าคิว</button></article>`;
 }
-
-function renderSearchHelp(q){
-  $("searchResultsSub").textContent="แหล่งค้นหาไม่ตอบสนองชั่วคราว";
-  $("searchResults").innerHTML=`
-    <div class="help" style="grid-column:1/-1">
-      <div>ใช้ลิงก์ YouTube แทนได้ทันที</div>
-      <a class="btn primary wide" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}">1. เปิดค้นหาใน YouTube</a>
-      <button type="button" class="btn wide" data-paste="1">2. วางลิงก์ที่คัดลอก</button>
-    </div>`;
-}
-
-async function pasteLink(){
-  try{
-    const text=await navigator.clipboard.readText();
-    if(!extractYouTubeId(text))return toast("ยังไม่พบลิงก์ YouTube ในคลิปบอร์ด");
-    $("searchInput").value=text.trim();
-    searchMusic();
-  }catch(e){
-    $("searchInput").focus();
-    toast("แตะค้างในช่องค้นหา แล้วเลือก “วาง”");
-  }
-}
-
 async function searchMusic(){
-  const q=$("searchInput").value.trim();
-  if(!q)return;
-  $("recommendSection").classList.add("hidden");
-  $("searchResultsSection").classList.remove("hidden");
-  $("searchResultsTitle").textContent=`ผลการค้นหา “${q}”`;
-  $("searchResultsSub").textContent="กำลังค้นหา...";
-  $("searchResults").innerHTML=`<div class="feed-loading">กำลังค้นหาเพลง…</div>`;
-
-  const vid=extractYouTubeId(q);
-  if(vid){
-    const info=await linkInfo(vid);
-    results=[{...info,art:thumb(vid),videoId:vid}];
-    $("searchResultsSub").textContent="พบลิงก์ YouTube";
-    $("searchResults").innerHTML=results.map((s,i)=>cardHtml(s,"data-add",i)).join("");
-    return;
-  }
-
+  const q=$("searchInput").value.trim();if(!q)return;
+  $("recommendSection").classList.add("hidden");$("searchResultsSection").classList.remove("hidden");
   results=await findTracks(q);
-  if(results.length){
-    $("searchResultsSub").textContent=`พบ ${results.length} รายการ`;
-    $("searchResults").innerHTML=results.map((s,i)=>cardHtml(s,"data-add",i)).join("");
-  }else{
-    renderSearchHelp(q);
-  }
+  $("searchResults").innerHTML=results.length?results.map((s,i)=>cardHtml(s,"data-add",i)).join(""):`<div class="feed-loading">ไม่พบผลลัพธ์</div>`;
 }
-
 async function loadRecommendations(){
-  const grid=$("recommendGrid");
-  if(!grid||recommendationsLoaded||recommendationsLoading)return;
-  recommendationsLoading=true;
-  grid.innerHTML=`<div class="feed-loading">กำลังโหลดเพลงแนะนำ…</div>`;
-  try{
-    const list=await findTracks("เพลงไทยฮิต");
-    if(list.length){
-      recommendationTracks=list;
-      recommendationsLoaded=true;
-      grid.innerHTML=recommendationTracks.map((s,i)=>cardHtml(s,"data-recommend-add",i)).join("");
-    }else{
-      grid.innerHTML=`<div class="feed-loading">โหลดเพลงแนะนำไม่ได้ชั่วคราว — ลองวางลิงก์ YouTube ด้านบนได้เลย</div>`;
-    }
-  }finally{
-    recommendationsLoading=false;
-  }
+  if(recommendationsLoaded||recommendationsLoading)return;recommendationsLoading=true;
+  recommendationTracks=await findTracks("เพลงไทยฮิต");recommendationsLoaded=true;recommendationsLoading=false;
+  $("recommendGrid").innerHTML=recommendationTracks.map((s,i)=>cardHtml(s,"data-recommend-add",i)).join("");
 }
-
 async function addSong(i,btn,src=results){
   const b=src[i];if(!b||!roomId)return;
   await write(`${roomId}/queue`,"POST",{title:b.title,artist:b.artist,art:b.art,videoId:b.videoId,uid:"song_"+Date.now(),by:$("senderInput").value.trim(),cid:clientId});
@@ -746,11 +654,7 @@ $("settingsCloseBtn").onclick=()=>$("settingsModal").classList.add("hidden");
 $("logoutBtn").onclick=()=>{isAdmin=false;store.del("qrmusic_admin_"+roomId);$("settingsModal").classList.add("hidden");updateAdminUI();render();};
 $("searchForm").onsubmit=e=>{e.preventDefault();searchMusic();};
 $("backToRecBtn").onclick=()=>{$("searchResultsSection").classList.add("hidden");$("recommendSection").classList.remove("hidden");};
-$("searchResults").onclick=e=>{
-  const b=e.target.closest("[data-add]");
-  if(b)return addSong(Number(b.dataset.add),b);
-  if(e.target.closest("[data-paste]"))return pasteLink();
-};
+$("searchResults").onclick=e=>{const b=e.target.closest("[data-add]");if(b)addSong(Number(b.dataset.add),b);};
 $("recommendGrid").onclick=e=>{const b=e.target.closest("[data-recommend-add]");if(b)addSong(Number(b.dataset.recommendAdd),b,recommendationTracks);};
 $("queueList").onclick=async e=>{
   const del=e.target.closest("[data-del]");if(del&&isAdmin){await write(`${roomId}/queue/${encodeURIComponent(del.dataset.del)}`,"DELETE");return refresh();}
