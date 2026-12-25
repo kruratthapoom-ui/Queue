@@ -13,7 +13,7 @@
   --text:#19233c; --muted:#687694; --purple:#5b46f6; --blue:#0ea5e9;
   --green:#0d9488; --danger:#e11d48; --warn:#b45309;
   --input:rgba(255,255,255,.98); --divider:rgba(68,90,145,.1);
-  --tabbar:rgba(255,255,255,.92); --tabon:rgba(91,70,246,.1);
+  --tabbar:rgba(255,255,255,.96); --tabon:rgba(91,70,246,.1);
   --glow1:rgba(91,70,246,.15); --glow2:rgba(14,165,233,.15);
   --g1:#4f46e5; --g2:#0284c7;
   --toast:#182038; --toast-line:rgba(255,255,255,.16); --dj-on:#ccfbf1; --overlay:rgba(15,23,42,.55);
@@ -25,7 +25,7 @@
   --text:#f8fafc; --muted:#94a3b8; --purple:#818cf8; --blue:#38bdf8;
   --green:#2dd4bf; --danger:#fb7185; --warn:#fbbf24;
   --input:rgba(9,14,28,.92); --divider:rgba(148,163,184,.12);
-  --tabbar:rgba(9,14,28,.92); --tabon:rgba(129,140,248,.18);
+  --tabbar:rgba(9,14,28,.96); --tabon:rgba(129,140,248,.18);
   --glow1:rgba(99,102,241,.26); --glow2:rgba(14,165,233,.18);
   --g1:#a5b4fc; --g2:#7dd3fc;
   --toast:#1e293b; --toast-line:rgba(148,163,184,.32); --dj-on:#115e59; --overlay:rgba(2,6,23,.72);
@@ -52,7 +52,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 #app{
   height:100vh;height:100dvh;display:flex;flex-direction:column;
   width:100%;max-width:1440px;margin:0 auto;
-  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
 .top{
@@ -96,7 +96,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 
 .welcome{
   flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:720px;margin:0 auto;
-  padding:clamp(4px,2vh,18px) clamp(18px,3vw,36px) clamp(20px,3vh,32px);text-align:center;
+  padding:clamp(4px,2vh,18px) clamp(18px,3vw,36px) calc(20px + env(safe-area-inset-bottom));text-align:center;
 }
 .welcome h1{margin:auto 0 0;font-size:clamp(42px,11vw,72px);line-height:1.18;letter-spacing:-1.5px}
 .welcome p{margin:8px 0 0;font-size:clamp(16px,2vw,20px);color:var(--muted)}
@@ -113,7 +113,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .welcome-orbit i:nth-child(3){width:236px;height:124px;border-color:rgba(13,148,136,.38);animation:spin 9s linear infinite}
 .welcome .btn{margin-top:12px;flex-shrink:0}
 
-.page{overflow-y:auto;padding:12px clamp(16px,2.5vw,30px) 24px;width:100%;max-width:660px;margin:0 auto}
+.page{overflow-y:auto;padding:12px clamp(16px,2.5vw,30px) calc(24px + env(safe-area-inset-bottom));width:100%;max-width:660px;margin:0 auto}
 .page h1{margin:4px 0 20px;font-size:clamp(28px,7vw,42px);line-height:1.2}
 .field{display:grid;gap:7px;margin:16px 0}
 .field label{font-size:14px;font-weight:700;color:var(--muted)}
@@ -124,7 +124,11 @@ input,select{
 }
 input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91,70,246,.14)}
 
-#room.active{position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;padding:0 0 calc(66px + env(safe-area-inset-bottom))}
+/* ROOM */
+#room.active{
+  position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  padding:0 0 calc(52px + env(safe-area-inset-bottom));
+}
 .stage{position:relative;flex:0 0 auto;width:100%;max-height:44vh;background:var(--panel);border-bottom:1px solid var(--line)}
 .stage-tools{position:absolute;z-index:8;right:12px;top:12px;display:flex;gap:8px}
 .stage-tools .btn{backdrop-filter:blur(12px);background:rgba(15,23,42,.82);border-color:rgba(255,255,255,.22);color:#fff}
@@ -164,7 +168,7 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
 .panel.active{display:flex}
 .panel-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px;flex-shrink:0;min-height:52px}
 .panel-head strong{margin-right:auto;font-size:15px}
-.scroll{flex:1 1 0;min-height:0;overflow-y:auto;padding:0 14px 20px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+.scroll{flex:1 1 0;min-height:0;overflow-y:auto;padding:0 14px 16px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .item{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--divider)}
 .item .meta strong{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.35}
 .num{width:24px;text-align:center;color:var(--muted);font-weight:800;flex-shrink:0;font-size:14px}
@@ -174,24 +178,14 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
 .empty{padding:28px 8px;text-align:center;color:var(--muted)}
 .djbtn.on{background:var(--dj-on);border-color:var(--green)}
 
-.searchrow{display:flex;align-items:center;gap:8px;padding:12px 14px 8px;flex-shrink:0}
-#senderInput{flex:0 0 clamp(84px,24vw,148px);min-width:0;min-height:44px;padding:8px 10px;font-size:14px}
-#searchInput{flex:1 1 auto;min-width:0;min-height:44px;padding:8px 12px;font-size:15px}
-#searchBtn{flex:0 0 auto;min-height:44px;padding:8px 16px;font-size:14px}
-.rules{font-size:12.5px;color:var(--muted);margin:0 0 8px}
+.searchrow{display:flex;align-items:center;gap:8px;padding:10px 14px 8px;flex-shrink:0}
+#senderInput{flex:0 0 clamp(84px,24vw,148px);min-width:0;min-height:42px;padding:8px 10px;font-size:14px}
+#searchInput{flex:1 1 auto;min-width:0;min-height:42px;padding:8px 12px;font-size:15px}
+#searchBtn{flex:0 0 auto;min-height:42px;padding:8px 14px;font-size:14px}
+.rules{font-size:12px;color:var(--muted);margin:0 0 6px}
+.rules:empty{display:none}
 
-/* ส่วนเพลงแนะนำ */
-.feed-heading{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:6px 0 12px;flex-wrap:wrap;
-}
-.feed-heading strong{display:block;font-size:17px;font-weight:850;letter-spacing:-.2px}
-.feed-heading small{display:block;margin-top:2px;color:var(--muted);font-size:12.5px}
-.feed-tag{
-  border-radius:999px;padding:5px 11px;background:var(--tabon);color:var(--purple);
-  font-size:10.5px;font-weight:900;letter-spacing:.6px;
-}
-.video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 11px}
+.video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;padding-top:2px}
 .video-card{
   min-width:0;overflow:hidden;display:flex;flex-direction:column;
   background:var(--panel);border:1px solid var(--line);border-radius:16px;
@@ -212,14 +206,14 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
 }
 .video-info small{display:block;overflow:hidden;margin-top:3px;color:var(--muted);font-size:11.5px;white-space:nowrap;text-overflow:ellipsis}
 .video-add{
-  display:block;width:calc(100% - 22px);margin:7px 11px 11px;min-height:38px;padding:6px 12px;
+  display:block;width:calc(100% - 22px);margin:7px 11px 11px;min-height:36px;padding:6px 12px;
   border:1px solid var(--line);border-radius:11px;color:var(--purple);background:var(--tabon);
-  font-size:12.5px;font-weight:800;
+  font-size:12px;font-weight:800;
   transition:background .16s ease,color .16s ease,transform .14s ease;
 }
 .video-add:hover:not(:disabled){background:var(--purple);border-color:var(--purple);color:#fff}
 .video-add:active:not(:disabled){transform:scale(.97)}
-.feed-loading{grid-column:1/-1;padding:28px 12px;text-align:center;color:var(--muted);font-size:13.5px}
+.feed-loading{grid-column:1/-1;padding:24px 12px;text-align:center;color:var(--muted);font-size:13px}
 .help{display:grid;gap:10px;padding:14px 0;text-align:center}
 .help a{display:block;text-decoration:none;color:#fff;line-height:28px}
 
@@ -230,15 +224,40 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
 .share-actions #copyLinkBtn{flex:1 1 200px}
 .share-admin-wrap{flex:0 0 auto}
 
+/* แถบเมนูล่าง: ติดขอบล่างสุด ย่อขนาดลง และแยกปุ่ม "ขอเพลง" เป็นสี่เหลี่ยมมน */
 .tabbar{
-  position:absolute;z-index:30;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  padding:0 0 env(safe-area-inset-bottom);border-top:1px solid var(--line);background:var(--tabbar);backdrop-filter:blur(20px);
+  position:fixed;z-index:30;left:0;right:0;bottom:0;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;
+  padding:4px 10px calc(4px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--line);
+  background:var(--tabbar);backdrop-filter:blur(20px);
 }
-.tab{background:transparent;min-height:62px;font-size:13px;font-weight:750;color:var(--muted);border-top:3px solid transparent;padding:7px 4px}
-.tab span{display:block;font-size:21px;line-height:1.2}
-.tab.active{color:var(--purple);border-top-color:var(--purple);background:var(--tabon)}
+.tab{
+  background:transparent;min-height:42px;font-size:11.5px;font-weight:750;
+  color:var(--muted);border-radius:12px;padding:3px 6px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  transition:color .16s ease,background .16s ease,transform .14s ease;
+}
+.tab span{display:block;font-size:17px;line-height:1.1}
+.tab.active{color:var(--purple);background:var(--tabon)}
+.tab:active{transform:scale(.96)}
 
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;background:var(--toast);color:#fff;border:1px solid var(--toast-line);padding:12px 18px;border-radius:14px;display:none;z-index:99;text-align:center;pointer-events:none;box-shadow:0 12px 30px rgba(2,6,23,.3)}
+/* ปุ่ม "ขอเพลง" แยกออกมาเป็นกรอบสี่เหลี่ยมมนชัดเจน */
+.tab-search{
+  min-width:108px;min-height:40px;padding:4px 16px;
+  border-radius:14px;border:1.5px solid var(--purple);
+  background:var(--panel);color:var(--purple);
+  flex-direction:row;gap:6px;font-size:12.5px;font-weight:800;
+  box-shadow:0 4px 14px rgba(91,70,246,.16);
+}
+.tab-search span{font-size:15px}
+.tab-search.active{
+  background:linear-gradient(125deg,var(--purple),var(--blue));
+  border-color:transparent;color:#fff;
+  box-shadow:0 6px 18px rgba(91,70,246,.28);
+}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(62px + env(safe-area-inset-bottom));width:max-content;max-width:92vw;background:var(--toast);color:#fff;border:1px solid var(--toast-line);padding:11px 16px;border-radius:14px;display:none;z-index:99;text-align:center;pointer-events:none;box-shadow:0 12px 30px rgba(2,6,23,.3)}
 .modal{position:fixed;inset:0;background:var(--overlay);z-index:90;display:flex;align-items:center;justify-content:center;padding:14px;backdrop-filter:blur(6px)}
 .sheet{background:var(--panel);border:1px solid var(--line);border-radius:22px;width:100%;max-width:460px;max-height:100%;overflow-y:auto;padding:18px;box-shadow:0 24px 64px rgba(2,6,23,.28)}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--divider)}
@@ -257,7 +276,7 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
   .scroll{padding:0 18px 20px}
 }
 @media(min-width:1025px){
-  #room.active{padding:0 20px calc(70px + env(safe-area-inset-bottom))}
+  #room.active{padding:0 20px calc(58px + env(safe-area-inset-bottom))}
   .stage{border:1px solid var(--line);border-top:0;border-radius:0 0 20px 20px;max-height:44vh;overflow:hidden}
   .yt-frame{max-height:35vh}
   .panels{margin-top:12px;border:1px solid var(--line);border-radius:20px;background:var(--panel);overflow:hidden;box-shadow:var(--shadow)}
@@ -265,7 +284,7 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
   #senderInput{flex:0 0 170px}
   .scroll{padding:0 22px 22px}
   .video-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-  .tabbar{left:20px;right:20px;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0}
+  .tabbar{max-width:1400px;margin:0 auto;left:20px;right:20px;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0}
 }
 
 /* โหมดจอทีวี / เต็มจอบนคอมพิวเตอร์ */
@@ -368,26 +387,12 @@ body.tv .tvexit{display:block;min-height:34px;background:none;color:var(--muted)
               <div class="rules" id="ruleHint"></div>
 
               <section id="recommendSection">
-                <div class="feed-heading">
-                  <div>
-                    <strong id="recTitle">เพลงแนะนำ</strong>
-                    <small id="recSub">เพลงฮิตเลือกฟังได้เลย</small>
-                  </div>
-                  <span class="feed-tag" id="recTag">FOR YOU</span>
-                </div>
                 <div id="recommendGrid" class="video-grid">
                   <div class="feed-loading">กำลังเตรียมเพลงแนะนำ…</div>
                 </div>
               </section>
 
               <section id="searchResultsSection" class="hidden">
-                <div class="feed-heading">
-                  <div>
-                    <strong id="searchResultsTitle">ผลการค้นหา</strong>
-                    <small id="searchResultsSub"></small>
-                  </div>
-                  <button type="button" class="btn" id="backToRecBtn" style="min-height:36px;padding:4px 12px;font-size:12.5px">← เพลงแนะนำ</button>
-                </div>
                 <div id="searchResults" class="video-grid"></div>
               </section>
             </div>
@@ -407,7 +412,7 @@ body.tv .tvexit{display:block;min-height:34px;background:none;color:var(--muted)
 
       <nav class="tabbar">
         <button type="button" class="tab active" data-tab="queuePanel"><span>📋</span>คิว <b id="tabCount"></b></button>
-        <button type="button" class="tab" data-tab="searchPanel"><span>🔍</span>ขอเพลง</button>
+        <button type="button" class="tab tab-search" data-tab="searchPanel"><span>🔍</span>ขอเพลง</button>
         <button type="button" class="tab" data-tab="sharePanel"><span>📱</span>QR ห้อง</button>
       </nav>
     </section>
@@ -464,7 +469,6 @@ function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block"
 async function fetchTimeout(url,options={},ms=9000){const c=new AbortController();const id=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...options,signal:c.signal});}finally{clearTimeout(id);}}
 const clientId = store.get("qrmusic_client") || "c_"+Math.random().toString(36).slice(2,10); store.set("qrmusic_client",clientId);
 
-// จำรสนิยมการค้นหา/ขอเพลงล่าสุด เพื่อใช้แนะนำเพลงแนวเดียวกันหรือนักร้องคนเดียวกัน
 function saveLastTaste(label, query, excludeId = "") {
   const cleanLabel = String(label || "").replace(/ - Topic$/i, "").trim();
   const cleanQuery = String(query || cleanLabel).replace(/ - Topic$/i, "").trim();
@@ -596,7 +600,7 @@ function render(){
     lastRender=snap;
     $("headTitle").textContent=room.name;$("queueCount").textContent=room.queue.length;$("tabCount").textContent=room.queue.length||"";
     const now=room.now;$("nowCover").innerHTML=artHtml(now);$("nowTitle").textContent=now?now.title:"ยังไม่มีเพลง";
-    $("nowSub").innerHTML=now?escapeHtml(now.artist)+byText(now):"กดแท็บ “ขอเพลง” เพื่อเพิ่มเพลงแรก";
+    $("nowSub").innerHTML=now?escapeHtml(now.artist)+byText(now):"กดปุ่ม “ขอเพลง” เพื่อเพิ่มเพลงแรก";
     $("prevBtn").classList.toggle("hidden",!isAdmin||!room.prevSongs.length);
     $("playBtn").classList.toggle("hidden",!isAdmin||!now);
     $("nextBtn").classList.toggle("hidden",!isAdmin||!now);
@@ -683,10 +687,9 @@ function cardHtml(song,attr,i){
 }
 
 function renderSearchHelp(q){
-  $("searchResultsSub").textContent="แหล่งค้นหาไม่ตอบสนองชั่วคราว";
   $("searchResults").innerHTML=`
     <div class="help" style="grid-column:1/-1">
-      <div>ใช้ลิงก์ YouTube แทนได้ทันที</div>
+      <div>แหล่งค้นหาไม่ตอบสนองชั่วคราว — ใช้ลิงก์ YouTube แทนได้ทันที</div>
       <a class="btn primary wide" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}">1. เปิดค้นหาใน YouTube</a>
       <button type="button" class="btn wide" data-paste="1">2. วางลิงก์ที่คัดลอก</button>
     </div>`;
@@ -706,11 +709,13 @@ async function pasteLink(){
 
 async function searchMusic(){
   const q=$("searchInput").value.trim();
-  if(!q)return;
+  if(!q){
+    $("searchResultsSection").classList.add("hidden");
+    $("recommendSection").classList.remove("hidden");
+    return loadRecommendations(true);
+  }
   $("recommendSection").classList.add("hidden");
   $("searchResultsSection").classList.remove("hidden");
-  $("searchResultsTitle").textContent=`ผลการค้นหา “${q}”`;
-  $("searchResultsSub").textContent="กำลังค้นหา...";
   $("searchResults").innerHTML=`<div class="feed-loading">กำลังค้นหาเพลง…</div>`;
 
   const vid=extractYouTubeId(q);
@@ -718,7 +723,6 @@ async function searchMusic(){
     const info=await linkInfo(vid);
     results=[{...info,art:thumb(vid),videoId:vid}];
     saveLastTaste(info.artist !== "YouTube" ? info.artist : info.title, info.artist !== "YouTube" ? info.artist + " เพลง" : info.title, vid);
-    $("searchResultsSub").textContent="พบลิงก์ YouTube";
     $("searchResults").innerHTML=results.map((s,i)=>cardHtml(s,"data-add",i)).join("");
     return;
   }
@@ -726,14 +730,12 @@ async function searchMusic(){
   saveLastTaste(q, q + " เพลง");
   results=await findTracks(q);
   if(results.length){
-    $("searchResultsSub").textContent=`พบ ${results.length} รายการ`;
     $("searchResults").innerHTML=results.map((s,i)=>cardHtml(s,"data-add",i)).join("");
   }else{
     renderSearchHelp(q);
   }
 }
 
-// โหลดเพลงแนะนำอิงจากแนวเพลง/นักร้องที่เพิ่งค้นหาหรือขอไปล่าสุด
 async function loadRecommendations(force = false){
   const grid=$("recommendGrid");
   if(!grid || recommendationsLoading || (recommendationsLoaded && !force))return;
@@ -741,25 +743,11 @@ async function loadRecommendations(force = false){
   const taste = getLastTaste();
   const recQuery = taste ? taste.query : "เพลงไทยฮิต";
 
-  if (taste) {
-    $("recTitle").textContent = `เพลงคล้ายกับ “${taste.label}”`;
-    $("recSub").textContent = "แนวเดียวกันหรือนักร้องคนเดียวกัน";
-    $("recTag").textContent = "SIMILAR";
-  } else {
-    $("recTitle").textContent = "เพลงแนะนำ";
-    $("recSub").textContent = "เพลงฮิตเลือกฟังได้เลย";
-    $("recTag").textContent = "FOR YOU";
-  }
-
   grid.innerHTML=`<div class="feed-loading">กำลังเตรียมเพลงแนะนำ…</div>`;
   try{
     let list = await findTracks(recQuery);
-    if (taste && taste.excludeId) {
-      list = list.filter(t => t.videoId !== taste.excludeId);
-    }
-    if (!list.length && taste) {
-      list = await findTracks("เพลงไทยฮิต");
-    }
+    if (taste && taste.excludeId) list = list.filter(t => t.videoId !== taste.excludeId);
+    if (!list.length && taste) list = await findTracks("เพลงไทยฮิต");
     if(list.length){
       recommendationTracks=list;
       recommendationsLoaded=true;
@@ -806,7 +794,13 @@ $("adminBtn").onclick=()=>{
 $("settingsCloseBtn").onclick=()=>$("settingsModal").classList.add("hidden");
 $("logoutBtn").onclick=()=>{isAdmin=false;store.del("qrmusic_admin_"+roomId);$("settingsModal").classList.add("hidden");updateAdminUI();render();};
 $("searchForm").onsubmit=e=>{e.preventDefault();searchMusic();};
-$("backToRecBtn").onclick=()=>{$("searchResultsSection").classList.add("hidden");$("recommendSection").classList.remove("hidden");loadRecommendations(true);};
+$("searchInput").oninput=()=>{
+  if(!$("searchInput").value.trim()){
+    $("searchResultsSection").classList.add("hidden");
+    $("recommendSection").classList.remove("hidden");
+    loadRecommendations(true);
+  }
+};
 $("searchResults").onclick=e=>{
   const b=e.target.closest("[data-add]");
   if(b)return addSong(Number(b.dataset.add),b);
