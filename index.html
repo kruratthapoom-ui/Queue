@@ -1365,7 +1365,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){sync();if
     createRoom({silent:true,tab:"searchPanel"}).then(()=>showView("home")).catch(()=>{});
   }
 
-  await new Promise(r=>setTimeout(r,4800));
+  await new Promise(r=>setTimeout(r,3900));
   if(roomId){
     showView("room");
     showTab("searchPanel");
