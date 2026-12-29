@@ -14,8 +14,6 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2318181b'/%3E%3Cpath d='M136 154h240v58h-90v186h-60V212h-90z' fill='%23f4f4f5'/%3E%3Ccircle cx='356' cy='342' r='28' fill='%23f4f4f5'/%3E%3Crect x='372' y='262' width='12' height='80' rx='6' fill='%23f4f4f5'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2318181b'/%3E%3Cpath d='M136 154h240v58h-90v186h-60V212h-90z' fill='%23f4f4f5'/%3E%3Ccircle cx='356' cy='342' r='28' fill='%23f4f4f5'/%3E%3Crect x='372' y='262' width='12' height='80' rx='6' fill='%23f4f4f5'/%3E%3C/svg%3E">
-<!-- หากอัปโหลดไฟล์ PNG จริงชื่อ apple-touch-icon.png ไว้ข้าง index.html ให้เปิดใช้บรรทัดด้านล่างแทนได้ -->
-<!-- <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3"> -->
 <style>
 :root{
   --bg:#f5f5f5; --panel:rgba(255,255,255,.96); --panel2:#ececec; --line:rgba(0,0,0,.1);
@@ -42,7 +40,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;touch-action:pan-y;-ms-touch-action:pan-y}
+html,body{height:100%;width:100%;margin:0;overflow:hidden;touch-action:pan-y;-ms-touch-action:pan-y;overscroll-behavior:none}
 body{
   background:
     radial-gradient(circle at 12% 0%,var(--glow1) 0,transparent 42%),
@@ -59,9 +57,13 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .muted{color:var(--muted)}
 
 #app{
-  height:100vh;height:100dvh;display:flex;flex-direction:column;
-  width:100%;max-width:1520px;margin:0 auto;
+  position:fixed;inset:0;width:100%;height:100%;height:100dvh;
+  display:flex;flex-direction:column;max-width:1520px;margin:0 auto;
   padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+}
+@media (display-mode:standalone){
+  body{background:var(--bg)}
+  .top{padding-top:max(8px,env(safe-area-inset-top))}
 }
 
 .top{
@@ -136,7 +138,7 @@ input:focus,select:focus{border-color:#52525b;box-shadow:0 0 0 3px rgba(0,0,0,.0
 /* ROOM */
 #room.active{
   position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;
-  padding:0 0 calc(60px + env(safe-area-inset-bottom));
+  padding:0 0 calc(56px + env(safe-area-inset-bottom));
 }
 .stage{position:relative;flex:0 0 auto;width:100%;max-height:44vh;background:var(--panel);border-bottom:1px solid var(--line)}
 .stage-tools{position:absolute;z-index:8;right:12px;top:12px;display:flex;gap:8px}
