@@ -5,13 +5,5 @@
   "scope": "./",
   "display": "standalone",
   "background_color": "#121212",
-  "theme_color": "#18181b",
-  "icons": [
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2318181b'/%3E%3Cpath d='M136 154h240v58h-90v186h-60V212h-90z' fill='%23f4f4f5'/%3E%3Ccircle cx='356' cy='342' r='28' fill='%23f4f4f5'/%3E%3Crect x='372' y='262' width='12' height='80' rx='6' fill='%23f4f4f5'/%3E%3C/svg%3E",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    }
-  ]
+  "theme_color": "#18181b"
 }
