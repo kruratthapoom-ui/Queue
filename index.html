@@ -116,13 +116,13 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 
 /* หน้าแรก */
 .welcome{
-  flex:1;min-height:0;display:flex;flex-direction:column;
+  flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
   width:100%;max-width:860px;margin:0 auto;
-  padding:max(28px,calc(env(safe-area-inset-top) + 14px)) clamp(20px,4vw,40px) max(14px,env(safe-area-inset-bottom));
+  padding:max(28px,calc(env(safe-area-inset-top) + 14px)) clamp(20px,4vw,40px) max(20px,env(safe-area-inset-bottom));
   text-align:center;
 }
 .welcome h1{
-  margin:auto 0 0;font-size:clamp(54px,14vw,96px);line-height:1.12;letter-spacing:-2px;
+  margin:0;font-size:clamp(54px,14vw,96px);line-height:1.12;letter-spacing:-2px;
   animation:hero-rise .7s cubic-bezier(.22,1,.36,1) 1.55s both;
 }
 .welcome p{
@@ -131,7 +131,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 }
 .welcome-orbit{
   height:min(34vh,290px);min-height:160px;position:relative;display:grid;place-items:center;
-  perspective:760px;margin:auto;width:100%;
+  perspective:760px;margin:20px auto 0;width:100%;
   animation:hero-rise .75s cubic-bezier(.22,1,.36,1) 1.8s both;
 }
 .welcome-orbit span{
@@ -144,10 +144,6 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 .welcome-orbit i:nth-child(2){width:248px;height:124px;border-color:rgba(82,82,91,.28);animation:orbit-b 6s linear infinite}
 .welcome-orbit i:nth-child(3){width:302px;height:156px;border-color:rgba(113,113,122,.22);animation:spin 9s linear infinite}
 :root[data-theme="dark"] .welcome-orbit i{border-color:rgba(255,255,255,.22)}
-.welcome .btn{
-  margin-top:auto;flex-shrink:0;width:100%;max-width:520px;align-self:center;border-radius:18px;
-  animation:hero-rise .7s cubic-bezier(.22,1,.36,1) 1.92s both;
-}
 .grad{background:linear-gradient(110deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
 
 .page{overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) clamp(16px,2.5vw,30px) calc(24px + env(safe-area-inset-bottom));width:100%;max-width:660px;margin:0 auto}
@@ -427,7 +423,7 @@ body.tv .tvexit{display:block;min-height:34px;background:none;color:var(--muted)
   position:fixed;inset:0;z-index:300;
   background:radial-gradient(circle at 50% 42%,#2e2e33 0,#18181b 52%,#09090b 100%);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
-  animation:intro-away .65s cubic-bezier(.4,0,.2,1) 1.55s forwards;
+  animation:intro-away .65s cubic-bezier(.4,0,.2,1) 1.35s forwards;
   pointer-events:none;
 }
 .intro-stage{position:relative;width:136px;height:136px;display:grid;place-items:center}
@@ -462,7 +458,7 @@ body.tv .tvexit{display:block;min-height:34px;background:none;color:var(--muted)
 .intro-bar i{
   display:block;height:100%;width:0;border-radius:99px;
   background:linear-gradient(90deg,#f4f4f5,#2dd4bf);
-  animation:intro-load 1.35s cubic-bezier(.4,0,.2,1) .1s forwards;
+  animation:intro-load 1.2s cubic-bezier(.4,0,.2,1) .1s forwards;
 }
 @keyframes intro-spin{to{transform:rotate(360deg)}}
 @keyframes intro-spin-rev{to{transform:rotate(-360deg)}}
@@ -503,10 +499,8 @@ body.tv .tvexit{display:block;min-height:34px;background:none;color:var(--muted)
     <section id="home" class="view active">
       <div class="welcome">
         <h1><span class="grad">Teach</span></h1>
-        <p id="welcomeSub">มาเลือกเพลงด้วยกัน</p>
+        <p id="welcomeSub">กำลังเข้าสู่หน้าขอเพลง…</p>
         <div class="welcome-orbit" aria-hidden="true"><i></i><i></i><i></i><span>T</span></div>
-        <button type="button" class="btn success wide big hidden" id="enterRoomBtn">🎵 เข้าห้องขอเพลง</button>
-        <button type="button" class="btn primary wide big" id="goCreateBtn">＋ สร้างห้องเพลง</button>
       </div>
     </section>
 
@@ -1053,8 +1047,9 @@ function showView(id){document.querySelectorAll(".view").forEach(v=>v.classList.
 function showTab(id){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===id));if(id==="searchPanel")loadRecommendations();hideSuggestions();}
 const shareUrl=()=>`${location.origin}${location.pathname}#${roomId}`;
 function generateQR(){$("qrcode").innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(shareUrl())}" alt="QR Code">`;}
-function enterRoom(id,tab="queuePanel"){
+function enterRoom(id,tab="searchPanel"){
   if(!/^[A-Za-z0-9_-]+$/.test(id))return showView("room");
+  store.set("qrmusic_last_room",id);
   if(id===roomId){showView("room");showTab(tab);return;}
   if(roomId)stopPlayer();epoch++;roomId=id;room=null;lastRender="";
   const savedRole=store.get("qrmusic_admin_"+id);
@@ -1063,9 +1058,11 @@ function enterRoom(id,tab="queuePanel"){
   showView("room");generateQR();if(isAdmin){ensurePlayer();setPlaying(false);}
   showTab(tab);sync().then(schedulePoll);
 }
-async function createRoom(){
+async function createRoom(options = {}){
   if(creatingRoom)return;
   creatingRoom=true;
+  const silent=!!options.silent;
+  const targetTab=options.tab||"searchPanel";
   const btn=$("createRoomBtn");
   const prevText=btn.textContent;
   btn.disabled=true;
@@ -1082,11 +1079,13 @@ async function createRoom(){
       await db(`${id}/createdAt`,"PUT",Date.now());
     }
     store.set("qrmusic_admin_"+id,"1");
+    store.set("qrmusic_last_room",id);
     location.hash=id;
-    enterRoom(id,"searchPanel");
-    toast("สร้างห้องสำเร็จแล้ว");
+    enterRoom(id,targetTab);
+    if(!silent)toast("สร้างห้องสำเร็จแล้ว");
   }catch(e){
-    toast("สร้างห้องไม่สำเร็จ: ตรวจสอบการเชื่อมต่อหรือ Firebase Rules");
+    if(!silent)toast("สร้างห้องไม่สำเร็จ: ตรวจสอบการเชื่อมต่อหรือ Firebase Rules");
+    throw e;
   }finally{
     creatingRoom=false;
     btn.disabled=false;
@@ -1240,9 +1239,8 @@ function applyTheme(mode){
 document.querySelectorAll("[data-theme-set]").forEach(b=>{b.onclick=()=>{store.set("qrmusic_theme",b.dataset.themeSet);applyTheme(b.dataset.themeSet);};});
 applyTheme(store.get("qrmusic_theme")||"light");
 
-$("brandBtn").onclick=()=>showView("home");
-$("goCreateBtn").onclick=()=>showView("create");
-$("createRoomBtn").onclick=createRoom;
+$("brandBtn").onclick=()=>showTab("searchPanel");
+$("createRoomBtn").onclick=()=>createRoom({silent:false,tab:"searchPanel"});
 $("tvBtn").onclick=()=>document.body.classList.toggle("tv",isAdmin);
 $("tvExitBtn").onclick=()=>{document.body.classList.remove("tv");updateAdminUI();};
 $("hostModeBtn").onclick=()=>{document.body.classList.remove("tv");setHostMode(true);};
@@ -1353,10 +1351,27 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
 }
 
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){sync();if(loadedUid)keepAwake();}});
-(function start(){
-  const id=location.hash.slice(1).trim();
-  if(/^[A-Za-z0-9_-]+$/.test(id))enterRoom(id,store.get("qrmusic_admin_"+id)==="0"?"searchPanel":"queuePanel");
-  else showView("home");
+(async function start(){
+  const hashId=location.hash.slice(1).trim();
+  const savedId=(store.get("qrmusic_last_room")||"").trim();
+  const targetId=/^[A-Za-z0-9_-]+$/.test(hashId)?hashId:/^[A-Za-z0-9_-]+$/.test(savedId)?savedId:null;
+
+  showView("home");
+  if(targetId){
+    if(!hashId)location.hash=targetId;
+    enterRoom(targetId,"searchPanel");
+    showView("home");
+  }else{
+    createRoom({silent:true,tab:"searchPanel"}).then(()=>showView("home")).catch(()=>{});
+  }
+
+  await new Promise(r=>setTimeout(r,1850));
+  if(roomId){
+    showView("room");
+    showTab("searchPanel");
+  }else{
+    showView("create");
+  }
 })();
 </script>
 </body>
