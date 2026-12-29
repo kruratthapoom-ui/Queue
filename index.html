@@ -648,7 +648,7 @@ const SEARCH_SOURCES = [
   { type: "piped", url: "https://pipedapi.smnz.de" },
   { type: "piped", url: "https://api.piped.private.coffee" },
   { type: "invidious", url: "https://inv.nadeko.net" },
-  { type="invidious", url: "https://invidious.nerdvpn.de" },
+  { type: "invidious", url: "https://invidious.nerdvpn.de" },
   { type: "invidious", url: "https://yt.artemislena.eu" }
 ];
 const SUGGEST_URLS = [
@@ -672,7 +672,7 @@ const searchCache = new Map();
 const suggestCache = new Map();
 let suggestTimer = null, suggestSeq = 0;
 const DEFAULT_SETTINGS = { maxPerUser: 3, cooldown: 0, noDuplicate: true, allowCreate: false, djOn: false, djVibe: "history", djInterrupt: true };
-let djWaitUntil = 0, adminPlaying = false, playTick = null, movingQueue = false, addingCard = false;
+let djWaitUntil = 0, adminPlaying = false, playTick = null, movingQueue = false, addingCard = false, creatingRoom = false;
 
 const store = {
   get(k){try{return localStorage.getItem(k)}catch(e){return null}},
@@ -680,7 +680,7 @@ const store = {
   del(k){try{localStorage.removeItem(k)}catch(e){}}
 };
 const escapeHtml = str => String(str||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>{t.style.display="none";},2400);}
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>{t.style.display="none";},2600);}
 async function fetchTimeout(url,options={},ms=9000){const c=new AbortController();const id=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...options,signal:c.signal});}finally{clearTimeout(id);}}
 const clientId = store.get("qrmusic_client") || "c_"+Math.random().toString(36).slice(2,10); store.set("qrmusic_client",clientId);
 
@@ -1054,7 +1054,8 @@ function showTab(id){document.querySelectorAll(".panel").forEach(p=>p.classList.
 const shareUrl=()=>`${location.origin}${location.pathname}#${roomId}`;
 function generateQR(){$("qrcode").innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(shareUrl())}" alt="QR Code">`;}
 function enterRoom(id,tab="queuePanel"){
-  if(!/^[A-Za-z0-9_-]+$/.test(id)||id===roomId)return showView("room");
+  if(!/^[A-Za-z0-9_-]+$/.test(id))return showView("room");
+  if(id===roomId){showView("room");showTab(tab);return;}
   if(roomId)stopPlayer();epoch++;roomId=id;room=null;lastRender="";
   const savedRole=store.get("qrmusic_admin_"+id);
   isAdmin=savedRole!=="0";
@@ -1063,10 +1064,34 @@ function enterRoom(id,tab="queuePanel"){
   showTab(tab);sync().then(schedulePoll);
 }
 async function createRoom(){
-  const name=$("roomNameInput").value.trim()||"Teach Room",pin=$("adminPinInput").value.trim()||"1234";
+  if(creatingRoom)return;
+  creatingRoom=true;
+  const btn=$("createRoomBtn");
+  const prevText=btn.textContent;
+  btn.disabled=true;
+  btn.textContent="กำลังเปิดห้อง...";
+  const name=($("roomNameInput").value||"").trim()||"Teach Room";
+  const pin=($("adminPinInput").value||"").trim()||"1234";
   const id="room_"+Math.random().toString(36).slice(2,8);
-  await write(id,"PUT",{name,pin,settings:DEFAULT_SETTINGS});store.set("qrmusic_admin_"+id,"1");
-  enterRoom(id,"searchPanel");location.hash=id;
+  try{
+    try{
+      await db(id,"PUT",{name,pin,settings:DEFAULT_SETTINGS,createdAt:Date.now()});
+    }catch(e){
+      await db(`${id}/name`,"PUT",name);
+      await db(`${id}/settings`,"PUT",DEFAULT_SETTINGS);
+      await db(`${id}/createdAt`,"PUT",Date.now());
+    }
+    store.set("qrmusic_admin_"+id,"1");
+    location.hash=id;
+    enterRoom(id,"searchPanel");
+    toast("สร้างห้องสำเร็จแล้ว");
+  }catch(e){
+    toast("สร้างห้องไม่สำเร็จ: ตรวจสอบการเชื่อมต่อหรือ Firebase Rules");
+  }finally{
+    creatingRoom=false;
+    btn.disabled=false;
+    btn.textContent=prevText;
+  }
 }
 
 const extractYouTubeId=t=>(String(t).match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#\s]*&)?v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/)||[])[1]||null;
