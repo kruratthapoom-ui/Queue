@@ -5,8 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f5">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Teach">
 <script>document.documentElement.dataset.theme="light";</script>
 <title>Teach</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2318181b'/%3E%3Cpath d='M136 154h240v58h-90v186h-60V212h-90z' fill='%23f4f4f5'/%3E%3Ccircle cx='356' cy='342' r='28' fill='%23f4f4f5'/%3E%3Crect x='372' y='262' width='12' height='80' rx='6' fill='%23f4f4f5'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%2318181b'/%3E%3Cpath d='M136 154h240v58h-90v186h-60V212h-90z' fill='%23f4f4f5'/%3E%3Ccircle cx='356' cy='342' r='28' fill='%23f4f4f5'/%3E%3Crect x='372' y='262' width='12' height='80' rx='6' fill='%23f4f4f5'/%3E%3C/svg%3E">
+<!-- หากอัปโหลดไฟล์ PNG จริงชื่อ apple-touch-icon.png ไว้ข้าง index.html ให้เปิดใช้บรรทัดด้านล่างแทนได้ -->
+<!-- <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=3"> -->
 <style>
 :root{
   --bg:#f5f5f5; --panel:rgba(255,255,255,.96); --panel2:#ececec; --line:rgba(0,0,0,.1);
@@ -227,40 +236,36 @@ input:focus,select:focus{border-color:#52525b;box-shadow:0 0 0 3px rgba(0,0,0,.0
 .rules{font-size:12px;color:var(--muted);margin:0 0 6px}
 .rules:empty{display:none}
 
-/* การ์ดเพลงแบบรูปเต็มกรอบ + ชื่อซ้อนด้านล่าง ไม่มีปุ่มเพิ่มลงคิว */
 .video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-top:2px}
 .video-card{
-  position:relative;min-width:0;aspect-ratio:16/9;overflow:hidden;
-  border-radius:15px;cursor:pointer;background:#18181b;
+  position:relative;min-width:0;display:flex;flex-direction:column;overflow:hidden;
+  border-radius:14px;cursor:pointer;background:#ffffff;color:#18181b;
   border:1px solid var(--line);box-shadow:var(--shadow);
   transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease;
 }
-.video-card img{
-  position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;
-  transition:transform .28s ease;
-}
-.video-card:hover img{transform:scale(1.04)}
-.video-card:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.18)}
-.video-card:active{transform:scale(.97)}
-.video-card.added{border-color:var(--green);box-shadow:0 0 0 2px rgba(13,148,136,.35)}
-.video-overlay{
-  position:relative;z-index:2;height:100%;padding:10px 12px;
-  display:flex;align-items:flex-end;
-  background:linear-gradient(180deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.55) 72%,rgba(0,0,0,.88) 100%);
-}
-.video-overlay strong{
-  color:#fff;font-size:13px;font-weight:750;line-height:1.32;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  text-shadow:0 1px 4px rgba(0,0,0,.7);
-}
+:root[data-theme="dark"] .video-card{background:#f4f4f5;color:#18181b}
+.video-card:hover{transform:translateY(-2px);box-shadow:0 12px 24px rgba(0,0,0,.14)}
+.video-card:active{transform:scale(.98)}
+.video-card.added{border-color:var(--green);box-shadow:0 0 0 2px rgba(13,148,136,.32)}
+.video-thumb{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#18181b}
+.video-thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s ease}
+.video-card:hover .video-thumb img{transform:scale(1.03)}
 .video-check{
-  position:absolute;z-index:3;right:8px;top:8px;
-  padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;
+  position:absolute;z-index:2;right:7px;top:7px;
+  padding:2px 7px;border-radius:999px;font-size:10.5px;font-weight:800;
   color:#fff;background:rgba(13,148,136,.92);backdrop-filter:blur(6px);
   opacity:0;transform:scale(.9);transition:opacity .15s ease,transform .15s ease;
   pointer-events:none;
 }
 .video-card.added .video-check{opacity:1;transform:scale(1)}
+.video-caption{
+  padding:8px 10px 9px;background:#ffffff;color:#18181b;
+  border-top:1px solid rgba(0,0,0,.06);
+}
+.video-caption strong{
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:12.5px;font-weight:750;line-height:1.35;min-height:33.75px;
+}
 
 .feed-loading{grid-column:1/-1;padding:24px 12px;text-align:center;color:var(--muted);font-size:13px}
 .help{display:grid;gap:10px;padding:14px 0;text-align:center}
@@ -383,12 +388,12 @@ body.tv .tvexit{display:block;min-height:34px;background:none;color:var(--muted)
 </style>
 </head>
 <body>
-<div id="intro" aria-hidden="true"><div class="intro-core"><span>♫</span></div></div>
+<div id="intro" aria-hidden="true"><div class="intro-core"><span>T</span></div></div>
 
 <div id="app">
   <header class="top">
     <button type="button" class="brand" id="brandBtn">
-      <span class="logo">♫</span>
+      <span class="logo">T</span>
       <span class="brand-text">
         <strong id="headTitle">Teach</strong>
         <small id="headSub">เลือกเพลง เล่นต่อเนื่อง</small>
@@ -401,7 +406,7 @@ body.tv .tvexit{display:block;min-height:34px;background:none;color:var(--muted)
       <div class="welcome">
         <h1><span class="grad">Teach</span></h1>
         <p id="welcomeSub">มาเลือกเพลงด้วยกัน</p>
-        <div class="welcome-orbit" aria-hidden="true"><i></i><i></i><i></i><span>♫</span></div>
+        <div class="welcome-orbit" aria-hidden="true"><i></i><i></i><i></i><span>T</span></div>
         <button type="button" class="btn success wide big hidden" id="enterRoomBtn">🎵 เข้าห้องขอเพลง</button>
         <button type="button" class="btn primary wide big" id="goCreateBtn">＋ สร้างห้องเพลง</button>
       </div>
@@ -423,7 +428,7 @@ body.tv .tvexit{display:block;min-height:34px;background:none;color:var(--muted)
         </div>
         <div id="ytWrap" class="yt-frame hidden"><div id="ytPlayer"><div class="yt-loading">กำลังโหลดเครื่องเล่น...</div></div></div>
         <div class="nowbar">
-          <div class="cover" id="nowCover">♫</div>
+          <div class="cover" id="nowCover">T</div>
           <div class="meta">
             <strong id="nowTitle">กำลังเชื่อมต่อ...</strong>
             <div class="meta-subrow">
@@ -850,7 +855,7 @@ async function keepAwake(){
   try{wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null;});}catch(e){}
 }
 
-const artHtml = s => s&&s.art?`<img src="${escapeHtml(s.art)}" alt="">`:"♫";
+const artHtml = s => s&&s.art?`<img src="${escapeHtml(s.art)}" alt="">`:"T";
 const byText = s => s.dj?" · 🤖 ดีเจ":s.by?` · ${escapeHtml(s.by)}`:"";
 function renderHostStatus(){
   if(!room)return;
@@ -969,7 +974,7 @@ async function findTracks(q){
 }
 
 function cardHtml(song,attr,i){
-  return `<article class="video-card" ${attr}="${i}" role="button" tabindex="0"><img src="${escapeHtml(song.art||thumb(song.videoId))}" alt="" loading="lazy"><span class="video-check">✓ เพิ่มแล้ว</span><div class="video-overlay"><strong>${escapeHtml(song.title)}</strong></div></article>`;
+  return `<article class="video-card" ${attr}="${i}" role="button" tabindex="0"><div class="video-thumb"><img src="${escapeHtml(song.art||thumb(song.videoId))}" alt="" loading="lazy"><span class="video-check">✓ เพิ่มแล้ว</span></div><div class="video-caption"><strong>${escapeHtml(song.title)}</strong></div></article>`;
 }
 
 function renderSearchHelp(q){
@@ -1168,6 +1173,10 @@ $("queueList").onclick=async e=>{
   const move=e.target.closest("[data-move]");if(move&&isAdmin){const[idx,dir]=move.dataset.move.split(":").map(Number);return moveQueueItem(idx,dir);}
 };
 document.querySelectorAll(".tab").forEach(t=>{t.onclick=()=>showTab(t.dataset.tab);});
+
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
 
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){sync();if(loadedUid)keepAwake();}});
 (function start(){
