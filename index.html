@@ -160,7 +160,31 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
 .live-dot{color:var(--muted);font-size:11px;flex-shrink:0}
 .live-count{font-size:11.5px;color:var(--muted);font-weight:600;flex-shrink:0}
 
-.round{width:38px;height:38px;border-radius:50%;flex-shrink:0;font-size:15px;background:var(--panel2);border:1px solid var(--line)}
+/* ปุ่มดำมีมิติ 3D สำหรับ ย้อนกลับ / หยุด-เล่น / ถัดไป */
+.round{
+  width:42px;height:42px;border-radius:13px;flex-shrink:0;font-size:15px;color:#f5f5f5;
+  background:linear-gradient(180deg,#2c2c2e 0%,#151517 100%);
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:
+    0 5px 0 #09090b,
+    0 8px 16px rgba(0,0,0,.38),
+    inset 0 1px 0 rgba(255,255,255,.22);
+  transition:transform .07s cubic-bezier(.2,1,.3,1),box-shadow .07s ease,filter .08s ease;
+}
+.round:hover:not(:disabled){filter:brightness(1.14);transform:translateY(-1px)}
+.round:active:not(:disabled){
+  transform:translateY(3px) scale(.96);
+  box-shadow:
+    0 2px 0 #09090b,
+    0 3px 8px rgba(0,0,0,.45),
+    inset 0 2px 6px rgba(0,0,0,.6);
+}
+#playBtn{
+  width:46px;height:46px;border-radius:15px;font-size:16px;color:#fff;
+  background:linear-gradient(180deg,#3a3a3d 0%,#18181b 100%);
+  border:1px solid rgba(255,255,255,.24);
+}
+
 .status{padding:3px 14px;font-size:12px;color:var(--green);background:var(--panel)}
 .status:empty{display:none}
 .status.warn{color:var(--warn)}
@@ -298,7 +322,6 @@ input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(91
   .scroll{padding:0 18px 20px}
 }
 
-/* DESKTOP: รูปแบบเดียวกับ YouTube — จอเพลงซ้าย, คิว/แท็บขวา */
 @media(min-width:1025px){
   body.in-room #app{max-width:100%}
   #room.active{
@@ -409,7 +432,7 @@ body.tv .tvexit{display:block;min-height:34px;background:none;color:var(--muted)
           </div>
           <button type="button" class="round hidden" id="prevBtn" aria-label="ย้อนกลับ">⏮</button>
           <button type="button" class="round hidden" id="playBtn" aria-label="เล่น/หยุด">⏸</button>
-          <button type="button" class="round hidden" id="nextBtn" aria-label="ข้าม">⏭</button>
+          <button type="button" class="round hidden" id="nextBtn" aria-label="เพลงถัดไป">⏭</button>
         </div>
         <button type="button" class="btn success big tapplay hidden" id="tapPlayBtn">▶ แตะเพื่อเริ่มเล่นเพลง</button>
         <div class="status" id="statusText" role="status"></div>
@@ -530,7 +553,7 @@ const store = {
   del(k){try{localStorage.removeItem(k)}catch(e){}}
 };
 const escapeHtml = str => String(str||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>{t.style.display="none";},2800);}
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>{t.style.display="none";},2400);}
 async function fetchTimeout(url,options={},ms=9000){const c=new AbortController();const id=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...options,signal:c.signal});}finally{clearTimeout(id);}}
 const clientId = store.get("qrmusic_client") || "c_"+Math.random().toString(36).slice(2,10); store.set("qrmusic_client",clientId);
 
@@ -634,26 +657,80 @@ function reconcile(){
   else if(now.uid!==loadedUid)loadSong(now);
 }
 async function advance(){
-  if(advancing||!isAdmin||!roomId)return;advancing=true;
-  const id=roomId,fromUid=room&&room.now?room.now.uid:null;
+  if(advancing||!isAdmin||!roomId||!room)return;advancing=true;
+  const id=roomId;
   try{
-    if(!(await pull())||id!==roomId||(room.now?room.now.uid:null)!==fromUid)return;
-    let pick=null;
-    if(!room.queue.length&&room.settings.djOn&&Date.now()>=djWaitUntil){pick=await pickDjSong();if(!pick)djWaitUntil=Date.now()+30000;}
-    const head=room.queue[0];
-    if(!head&&!pick&&!room.now){ensurePlayer();stopPlayer();return;}
-    const patch={now:pick};
-    if(room.now&&!room.now.dj&&room.now.videoId){const {uid,...prev}=room.now;await write(`${id}/prevSongs`,"POST",{...prev,playedAt:Date.now()});}
-    if(head){const {key,...song}=head;patch.now=song;patch["queue/"+key]=null;}
-    await write(id,"PATCH",patch);finishedUid=null;await pull();
+    const prevNow=room.now;
+    const head=room.queue[0]||null;
+    let nextSong=head;
+    let removedKey=head?head.key:null;
+    if(!nextSong&&room.settings.djOn&&Date.now()>=djWaitUntil){
+      nextSong=await pickDjSong();
+      if(!nextSong)djWaitUntil=Date.now()+30000;
+    }
+    if(!nextSong&&!prevNow){ensurePlayer();stopPlayer();return;}
+
+    // อัปเดตหน้าจอและเล่นเพลงถัดไปทันที (Optimistic)
+    room={
+      ...room,
+      now:nextSong?{...nextSong,uid:songUid(nextSong)}:null,
+      queue:removedKey?room.queue.filter(x=>x.key!==removedKey):room.queue
+    };
+    finishedUid=null;
+    lastRender="";
+    render();
+    if(nextSong&&nextSong.videoId){
+      loadedUid=songUid(nextSong);
+      loadedVideoId=nextSong.videoId;
+      ensurePlayer();
+      if(ytReady)ytPlayer.loadVideoById(nextSong.videoId);
+    }else{
+      ensurePlayer();
+      stopPlayer();
+    }
+
+    // ซิงก์ขึ้น Firebase แบบไม่บล็อกการกด
+    const patch={now:nextSong?(()=>{const {key,...s}=nextSong;return {...s,uid:songUid(s)};})():null};
+    if(removedKey)patch["queue/"+removedKey]=null;
+    await write(id,"PATCH",patch);
+    if(prevNow&&!prevNow.dj&&prevNow.videoId){
+      const {uid,...prev}=prevNow;
+      db(`${id}/prevSongs`,"POST",{...prev,playedAt:Date.now()}).catch(()=>{});
+    }
   }finally{advancing=false;}
 }
 async function playPreviousSong(){
   if(!isAdmin||!room||!room.prevSongs.length||advancing)return;
-  const last=room.prevSongs[room.prevSongs.length-1];
-  const patch={now:{title:last.title,artist:last.artist,art:last.art||"",videoId:last.videoId,by:last.by||"",cid:last.cid||"",uid:"prev_"+Date.now()},[`prevSongs/${last.key}`]:null};
-  if(room.now&&!room.now.dj&&room.now.videoId){const {uid,...cur}=room.now;patch[`queue/q_${Date.now()}`]=cur;}
-  await write(roomId,"PATCH",patch);loadedUid=null;finishedUid=null;await refresh();
+  advancing=true;
+  try{
+    const last=room.prevSongs[room.prevSongs.length-1];
+    const prevNow=room.now;
+    const restored={title:last.title,artist:last.artist,art:last.art||"",videoId:last.videoId,by:last.by||"",cid:last.cid||"",uid:"prev_"+Date.now()};
+    const nextQueue=(prevNow&&!prevNow.dj&&prevNow.videoId)?[{...prevNow,key:"q_"+Date.now()},...room.queue]:room.queue;
+
+    room={
+      ...room,
+      now:restored,
+      prevSongs:room.prevSongs.slice(0,-1),
+      queue:nextQueue
+    };
+    finishedUid=null;
+    lastRender="";
+    render();
+    if(restored.videoId){
+      loadedUid=restored.uid;
+      loadedVideoId=restored.videoId;
+      ensurePlayer();
+      if(ytReady)ytPlayer.loadVideoById(restored.videoId);
+    }
+
+    const patch={now:restored,[`prevSongs/${last.key}`]:null};
+    if(prevNow&&!prevNow.dj&&prevNow.videoId){
+      const {uid,...cur}=prevNow;
+      patch[`queue/q_${Date.now()}`]=cur;
+    }
+    await write(roomId,"PATCH",patch);
+  }finally{advancing=false;}
 }
 async function moveQueueItem(index,dir){
   if(!isAdmin||!room||movingQueue)return;
@@ -686,9 +763,11 @@ async function toggleDjQuick(){
   if(!isAdmin||!room||!roomId)return;
   const next=!room.settings.djOn;
   djWaitUntil=0;
-  await write(`${roomId}/settings`,"PATCH",{djOn:next});
+  room={...room,settings:{...room.settings,djOn:next}};
+  lastRender="";render();
   toast(next?"เปิดโหมดดีเจแล้ว":"ปิดโหมดดีเจแล้ว");
-  await refresh();
+  await write(`${roomId}/settings`,"PATCH",{djOn:next});
+  if(next&&!room.now)advance();
 }
 function finishCurrent(){if(!isAdmin||!room||!room.now)return;finishedUid=room.now.uid;advance();}
 
@@ -722,7 +801,20 @@ function setPlaying(v){
   send();playTick=setInterval(send,15000);
 }
 function stopPlayer(){setPlaying(false);if(loadedUid&&ytReady){try{ytPlayer.stopVideo();}catch(e){}}loadedUid=loadedVideoId=null;}
-function togglePlay(){if(!ytReady||!loadedUid)return;const st=ytPlayer.getPlayerState();st===YT.PlayerState.PLAYING?ytPlayer.pauseVideo():ytPlayer.playVideo();}
+function togglePlay(){
+  if(!room||!room.now)return;
+  const nextPlaying=!room.playing;
+  room={...room,playing:nextPlaying,playingAt:Date.now()};
+  $("playBtn").textContent=nextPlaying?"⏸":"▶";
+  renderHostStatus();
+  if(ytReady&&loadedUid){
+    try{nextPlaying?ytPlayer.playVideo():ytPlayer.pauseVideo();}catch(e){}
+  }
+  if(isAdmin&&roomId){
+    adminPlaying=nextPlaying;
+    db(roomId,"PATCH",{playing:nextPlaying,playingAt:Date.now()}).catch(()=>{});
+  }
+}
 function tapPlay(){$("tapPlayBtn").classList.add("hidden");if(ytReady){ytPlayer.unMute();ytPlayer.setVolume(100);ytPlayer.playVideo();}keepAwake();}
 async function keepAwake(){
   if(!isAdmin||wakeLock||!navigator.wakeLock)return;
@@ -754,6 +846,7 @@ function render(){
     $("nowSub").innerHTML=now?escapeHtml(now.artist)+byText(now):"กดปุ่ม “ขอเพลง”";
     $("prevBtn").classList.toggle("hidden",!isAdmin||!room.prevSongs.length);
     $("playBtn").classList.toggle("hidden",!isAdmin||!now);
+    $("playBtn").textContent=room.playing?"⏸":"▶";
     $("nextBtn").classList.toggle("hidden",!isAdmin||!now);
     $("queueList").innerHTML=room.queue.length?room.queue.map((s,i)=>{
       const own=!isAdmin&&s.cid&&s.cid===clientId;
@@ -933,11 +1026,11 @@ async function addSong(i,card,src=results){
   try{
     saveLastTaste(b.artist && b.artist !== "YouTube" ? b.artist : b.title, b.artist && b.artist !== "YouTube" ? b.artist + " เพลง" : b.title, b.videoId);
     const payload={title:b.title,artist:b.artist,art:b.art,videoId:b.videoId,uid:"song_"+Date.now(),by:$("senderInput").value.trim(),cid:clientId};
-    await write(`${roomId}/queue`,"POST",payload);
-    if(room&&room.history)await write(`${roomId}/history`,"POST",{title:b.title,artist:b.artist,art:b.art,videoId:b.videoId});
     if(card)card.classList.add("added");
     if(label)label.textContent="✓ เพิ่มแล้ว";
     toast("ส่งเข้าคิวแล้ว");
+    await write(`${roomId}/queue`,"POST",payload);
+    db(`${roomId}/history`,"POST",{title:b.title,artist:b.artist,art:b.art,videoId:b.videoId}).catch(()=>{});
     refresh();
   }finally{
     addingCard=false;
