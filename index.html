@@ -753,7 +753,7 @@ async function fetchSuggestions(q) {
   const local = getLocalMatches(q);
   try {
     const remote = await Promise.any(SUGGEST_URLS.map(fn =>
-      fetchTimeout(fn(q), {}, 3500).then(r => {
+      fetchTimeout(fn(q), {}, 1500).then(r => {
         if (!r.ok) throw new Error("suggest");
         return r.json();
       })
