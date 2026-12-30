@@ -106,7 +106,6 @@ body.admin-room .top{display:none}
 .btn.on{background:var(--dj-on);border-color:var(--green);color:var(--green)}
 .primary{background:#18181b;border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.18)}
 :root[data-theme="dark"] .primary{background:#f4f4f5;color:#18181b}
-.success{background:#0d9488;border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(13,148,136,.22)}
 .wide{width:100%}
 .big{min-height:62px;font-size:20px;border-radius:18px}
 
@@ -224,7 +223,6 @@ input:focus,select:focus{border-color:#52525b;box-shadow:0 0 0 3px rgba(0,0,0,.0
 .status:empty{display:none}
 .status.warn{color:var(--warn)}
 .status.bad{color:var(--danger)}
-.tapplay{display:block;width:calc(100% - 24px);margin:8px 12px}
 
 .panels{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .sidecol{display:contents}
@@ -429,47 +427,49 @@ body.tv #sharePanel{display:flex!important;flex:0 0 auto;overflow:visible;paddin
 body.tv #sharePanel .qrbox{width:min(200px,20vw,28vh);height:auto;aspect-ratio:1;padding:8px;margin:0 auto}
 body.tv .tvexit{display:block;min-height:34px;background:none;color:var(--muted);font-size:13px;font-weight:700}
 
-/* ลูกเล่นตอนกดเข้าเว็บ (รวมเข้าหน้าเว็บ ~3.3s) */
+/* ลูกเล่นตอนกดเข้าเว็บ (พื้นหลังขาว เส้นดำ + เขียวมรกต รวม ~3.3s) */
 #intro{
   position:fixed;inset:0;z-index:300;
-  background:radial-gradient(circle at 50% 42%,#2e2e33 0,#18181b 52%,#09090b 100%);
+  background:
+    radial-gradient(circle at 50% 38%,rgba(13,148,136,.08) 0,transparent 48%),
+    linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
   animation:intro-away .55s cubic-bezier(.4,0,.2,1) .9s forwards;
   pointer-events:none;
   will-change:opacity,transform;
 }
-.intro-stage{position:relative;width:136px;height:136px;display:grid;place-items:center}
+.intro-stage{position:relative;width:140px;height:140px;display:grid;place-items:center}
 .intro-ring{
   position:absolute;inset:0;border-radius:50%;
-  border:2px solid rgba(255,255,255,.12);
-  border-top-color:rgba(255,255,255,.92);
-  border-right-color:rgba(45,212,191,.75);
+  border:2px solid rgba(24,24,27,.1);
+  border-top-color:#18181b;
+  border-right-color:#0d9488;
   animation:intro-spin .85s linear infinite;
 }
 .intro-ring.r2{
-  inset:12px;border-width:1.5px;
-  border-top-color:rgba(255,255,255,.55);
-  border-right-color:transparent;
+  inset:13px;border-width:1.5px;
+  border-top-color:#0d9488;
+  border-bottom-color:rgba(24,24,27,.35);
   animation:intro-spin-rev 1.1s linear infinite;
 }
 .intro-core{
   width:88px;height:88px;border-radius:26px;display:grid;place-items:center;
-  font-size:44px;font-weight:900;color:#fff;
-  background:linear-gradient(145deg,#27272a,#121215);
-  border:1px solid rgba(255,255,255,.22);
-  box-shadow:0 0 40px rgba(45,212,191,.2),0 16px 36px rgba(0,0,0,.5);
+  font-size:44px;font-weight:900;color:#18181b;
+  background:#ffffff;
+  border:1.5px solid rgba(24,24,27,.18);
+  box-shadow:0 16px 38px rgba(24,24,27,.12),0 0 0 6px rgba(13,148,136,.08);
   animation:intro-pop .45s cubic-bezier(.22,1,.36,1) both;
 }
 .intro-title{
-  color:#f4f4f5;font-size:22px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  color:#18181b;font-size:22px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;
   opacity:0;animation:intro-text .35s ease .15s forwards;
 }
 .intro-bar{
-  width:118px;height:3px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden;
+  width:124px;height:3.5px;border-radius:99px;background:rgba(24,24,27,.1);overflow:hidden;
 }
 .intro-bar i{
   display:block;height:100%;width:0;border-radius:99px;
-  background:linear-gradient(90deg,#f4f4f5,#2dd4bf);
+  background:linear-gradient(90deg,#18181b,#0d9488);
   animation:intro-load .75s cubic-bezier(.4,0,.2,1) .08s forwards;
 }
 @keyframes intro-spin{to{transform:rotate(360deg)}}
@@ -552,7 +552,6 @@ body.tv .tvexit{display:block;min-height:34px;background:none;color:var(--muted)
             </button>
           </div>
         </div>
-        <button type="button" class="btn success big tapplay hidden" id="tapPlayBtn">▶ แตะเพื่อเริ่มเล่นเพลง</button>
         <div class="status" id="statusText" role="status"></div>
       </div>
 
@@ -929,23 +928,22 @@ function ensurePlayer(){
 window.onYouTubeIframeAPIReady=()=>{if(isAdmin)createPlayer();};
 function createPlayer(){
   if(ytPlayer)return;
-  ytPlayer=new YT.Player("ytPlayer",{height:"100%",width:"100%",playerVars:{autoplay:1,controls:1,rel:0,playsinline:1},events:{onReady:()=>{ytReady=true;reconcile();},onStateChange:onPlayerState,onAutoplayBlocked:showTapToPlay,onError:onPlayerError}});
+  ytPlayer=new YT.Player("ytPlayer",{height:"100%",width:"100%",playerVars:{autoplay:1,controls:1,rel:0,playsinline:1},events:{onReady:()=>{ytReady=true;reconcile();},onStateChange:onPlayerState,onError:onPlayerError}});
 }
 function onPlayerState(event){
   if(!isAdmin||!room||!room.now)return;
   const S=YT.PlayerState;
-  if(event.data===S.PLAYING){setPlaying(true);$("tapPlayBtn").classList.add("hidden");setPlayIcon(true);keepAwake();}
+  if(event.data===S.PLAYING){setPlaying(true);setPlayIcon(true);keepAwake();}
   else if(event.data===S.PAUSED){setPlaying(false);setPlayIcon(false);}
   else if(event.data===S.ENDED&&room.now.uid===loadedUid){setPlaying(false);finishCurrent();}
 }
 function onPlayerError(){if(isAdmin&&room&&room.now)setTimeout(finishCurrent,2000);}
 function loadSong(song){
   ensurePlayer();if(!ytReady)return;
-  loadedUid=song.uid;loadedVideoId=song.videoId||null;$("tapPlayBtn").classList.add("hidden");
+  loadedUid=song.uid;loadedVideoId=song.videoId||null;
   if(!song.videoId){finishedUid=song.uid;return reconcile();}
   ytPlayer.loadVideoById(song.videoId);
 }
-function showTapToPlay(){if(isAdmin)$("tapPlayBtn").classList.remove("hidden");}
 function setPlaying(v){
   if(!isAdmin||!roomId)return;adminPlaying=v;clearInterval(playTick);
   const send=()=>db(roomId,"PATCH",{playing:adminPlaying,playingAt:Date.now()}).catch(()=>{});
@@ -966,7 +964,6 @@ function togglePlay(){
     db(roomId,"PATCH",{playing:nextPlaying,playingAt:Date.now()}).catch(()=>{});
   }
 }
-function tapPlay(){$("tapPlayBtn").classList.add("hidden");if(ytReady){ytPlayer.unMute();ytPlayer.setVolume(100);ytPlayer.playVideo();}keepAwake();}
 async function keepAwake(){
   if(!isAdmin||wakeLock||!navigator.wakeLock)return;
   try{wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null;});}catch(e){}
@@ -1057,16 +1054,21 @@ function updateAdminUI(){
 }
 function showView(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));updateAdminUI();}
 function showTab(id){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===id));if(id==="searchPanel")loadRecommendations();hideSuggestions();}
-const shareUrl=()=>`${location.origin}${location.pathname}#${roomId}`;
+const cleanBaseUrl=()=>`${location.origin}${location.pathname}`;
+const shareUrl=()=>`${cleanBaseUrl()}?guest=1#${roomId}`;
 function generateQR(){$("qrcode").innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(shareUrl())}" alt="QR Code">`;}
-function enterRoom(id,tab="searchPanel",stayOnHome=false){
+function enterRoom(id,tab="searchPanel",stayOnHome=false,forceGuest=false){
   if(!/^[A-Za-z0-9_-]+$/.test(id))return showView("room");
   store.set("qrmusic_last_room",id);
-  if(id===roomId){if(!stayOnHome)showView("room");showTab(tab);return;}
+  if(id===roomId&&!forceGuest){if(!stayOnHome)showView("room");showTab(tab);return;}
   if(roomId)stopPlayer();epoch++;roomId=id;room=null;lastRender="";
-  const savedRole=store.get("qrmusic_admin_"+id);
-  isAdmin=savedRole!=="0";
-  store.set("qrmusic_admin_"+id,isAdmin?"1":"0");
+  if(forceGuest){
+    isAdmin=false;
+    store.set("qrmusic_admin_"+id,"0");
+  }else{
+    const savedRole=store.get("qrmusic_admin_"+id);
+    isAdmin=savedRole==="1";
+  }
   if(!stayOnHome)showView("room");
   generateQR();if(isAdmin){ensurePlayer();setPlaying(false);}
   showTab(tab);sync().then(schedulePoll);
@@ -1094,8 +1096,8 @@ async function createRoom(options = {}){
     }
     store.set("qrmusic_admin_"+id,"1");
     store.set("qrmusic_last_room",id);
-    location.hash=id;
-    enterRoom(id,targetTab,stayOnHome);
+    history.replaceState(null,"",`${cleanBaseUrl()}#${id}`);
+    enterRoom(id,targetTab,stayOnHome,false);
     if(!silent)toast("สร้างห้องสำเร็จแล้ว");
   }catch(e){
     if(!silent)toast("สร้างห้องไม่สำเร็จ: ตรวจสอบการเชื่อมต่อหรือ Firebase Rules");
@@ -1270,13 +1272,12 @@ $("switchRoomForm").onsubmit=e=>{
   const raw=$("switchRoomInput").value.trim();
   const target=raw.includes("#")?raw.split("#").pop().trim():raw;
   if(!/^[A-Za-z0-9_-]+$/.test(target))return toast("รหัสห้องไม่ถูกต้อง");
-  location.hash=target;
-  enterRoom(target,"queuePanel",false);
+  history.replaceState(null,"",`${cleanBaseUrl()}#${target}`);
+  enterRoom(target,"queuePanel",false,false);
 };
 $("prevBtn").onclick=playPreviousSong;
 $("playBtn").onclick=togglePlay;
 $("nextBtn").onclick=finishCurrent;
-$("tapPlayBtn").onclick=tapPlay;
 $("djBtn").onclick=toggleDjQuick;
 $("clearBtn").onclick=async()=>{if(isAdmin&&confirm("ล้างคิวทั้งหมด?")){try{await write(roomId,"PATCH",{now:null,queue:null});refresh();}catch(e){toast("ล้างคิวไม่สำเร็จ");}}};
 $("copyLinkBtn").onclick=()=>navigator.clipboard?.writeText(shareUrl()).then(()=>toast("คัดลอกลิงก์แล้ว"));
@@ -1370,16 +1371,25 @@ if("serviceWorker" in navigator && location.protocol.startsWith("http")){
   window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 }
 
+window.addEventListener("hashchange",()=>{
+  const h=location.hash.slice(1).trim();
+  if(/^[A-Za-z0-9_-]+$/.test(h)){
+    const params=new URLSearchParams(location.search);
+    enterRoom(h,"searchPanel",false,params.get("guest")==="1");
+  }
+});
+
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){sync();if(loadedUid)keepAwake();}});
 (async function start(){
+  const params=new URLSearchParams(location.search);
+  const forceGuest=params.get("guest")==="1"||params.get("role")==="guest";
   const hashId=location.hash.slice(1).trim();
-  const savedId=(store.get("qrmusic_last_room")||"").trim();
+  const savedId=forceGuest?null:(store.get("qrmusic_last_room")||"").trim();
   const targetId=/^[A-Za-z0-9_-]+$/.test(hashId)?hashId:/^[A-Za-z0-9_-]+$/.test(savedId)?savedId:null;
 
   showView("home");
   if(targetId){
-    if(!hashId)location.hash=targetId;
-    enterRoom(targetId,"searchPanel",true);
+    enterRoom(targetId,"searchPanel",true,forceGuest);
   }else{
     createRoom({silent:true,tab:"searchPanel",stayOnHome:true}).catch(()=>{});
   }
