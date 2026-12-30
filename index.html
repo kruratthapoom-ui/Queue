@@ -74,7 +74,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .top{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
   padding:10px clamp(16px,2.4vw,30px);flex-shrink:0;min-height:66px;
-  background:transparent;border-bottom:1px solid transparent;
+  background:transparent;border-bottom:1px solid transparent;z-index:10;
 }
 body:not(.in-room) .top{display:none}
 body.in-room .top{
@@ -112,12 +112,14 @@ body.admin-room .top{display:none}
 
 main{flex:1;min-height:0;display:flex;flex-direction:column;position:relative;overflow:hidden}
 .view{
-  position:absolute;inset:0;display:flex;flex-direction:column;min-height:0;
+  position:absolute;inset:0;z-index:1;
+  display:flex;flex-direction:column;min-height:0;
   opacity:0;visibility:hidden;pointer-events:none;
   transform:translateY(12px) scale(.992);
   transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1),visibility .65s;
 }
 .view.active{
+  z-index:2;
   opacity:1;visibility:visible;pointer-events:auto;
   transform:translateY(0) scale(1);
 }
@@ -166,9 +168,9 @@ input,select{
 input:focus,select:focus{border-color:#52525b;box-shadow:0 0 0 3px rgba(0,0,0,.08)}
 
 /* ROOM */
-#room.active{
-  position:relative;display:flex;flex-direction:column;min-height:0;overflow:hidden;
+#room{
   padding:0 0 64px;
+  overflow:hidden;
 }
 .stage{
   position:relative;flex:0 0 auto;width:100%;max-height:38vh;
@@ -1055,21 +1057,23 @@ function showView(id){document.querySelectorAll(".view").forEach(v=>v.classList.
 function showTab(id){document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===id));if(id==="searchPanel")loadRecommendations();hideSuggestions();}
 const shareUrl=()=>`${location.origin}${location.pathname}#${roomId}`;
 function generateQR(){$("qrcode").innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(shareUrl())}" alt="QR Code">`;}
-function enterRoom(id,tab="searchPanel"){
+function enterRoom(id,tab="searchPanel",stayOnHome=false){
   if(!/^[A-Za-z0-9_-]+$/.test(id))return showView("room");
   store.set("qrmusic_last_room",id);
-  if(id===roomId){showView("room");showTab(tab);return;}
+  if(id===roomId){if(!stayOnHome)showView("room");showTab(tab);return;}
   if(roomId)stopPlayer();epoch++;roomId=id;room=null;lastRender="";
   const savedRole=store.get("qrmusic_admin_"+id);
   isAdmin=savedRole!=="0";
   store.set("qrmusic_admin_"+id,isAdmin?"1":"0");
-  showView("room");generateQR();if(isAdmin){ensurePlayer();setPlaying(false);}
+  if(!stayOnHome)showView("room");
+  generateQR();if(isAdmin){ensurePlayer();setPlaying(false);}
   showTab(tab);sync().then(schedulePoll);
 }
 async function createRoom(options = {}){
   if(creatingRoom)return;
   creatingRoom=true;
   const silent=!!options.silent;
+  const stayOnHome=!!options.stayOnHome;
   const targetTab=options.tab||"searchPanel";
   const btn=$("createRoomBtn");
   const prevText=btn.textContent;
@@ -1089,7 +1093,7 @@ async function createRoom(options = {}){
     store.set("qrmusic_admin_"+id,"1");
     store.set("qrmusic_last_room",id);
     location.hash=id;
-    enterRoom(id,targetTab);
+    enterRoom(id,targetTab,stayOnHome);
     if(!silent)toast("สร้างห้องสำเร็จแล้ว");
   }catch(e){
     if(!silent)toast("สร้างห้องไม่สำเร็จ: ตรวจสอบการเชื่อมต่อหรือ Firebase Rules");
@@ -1217,6 +1221,8 @@ async function loadRecommendations(force = false){
     }else{
       grid.innerHTML=`<div class="feed-loading">โหลดเพลงแนะนำไม่ได้ชั่วคราว — ลองวางลิงก์ YouTube ด้านบนได้เลย</div>`;
     }
+  }catch(e){
+    grid.innerHTML=`<div class="feed-loading">โหลดเพลงแนะนำไม่ได้ชั่วคราว — ลองวางลิงก์ YouTube ด้านบนได้เลย</div>`;
   }finally{
     recommendationsLoading=false;
   }
@@ -1233,6 +1239,8 @@ async function addSong(i,card,src=results){
     await write(`${roomId}/queue`,"POST",payload);
     db(`${roomId}/history`,"POST",{title:b.title,artist:b.artist,art:b.art,videoId:b.videoId}).catch(()=>{});
     refresh();
+  }catch(e){
+    toast("ส่งเพลงไม่สำเร็จ กรุณาลองใหม่");
   }finally{
     addingCard=false;
   }
@@ -1248,7 +1256,7 @@ document.querySelectorAll("[data-theme-set]").forEach(b=>{b.onclick=()=>{store.s
 applyTheme(store.get("qrmusic_theme")||"light");
 
 $("brandBtn").onclick=()=>showTab("searchPanel");
-$("createRoomBtn").onclick=()=>createRoom({silent:false,tab:"searchPanel"});
+$("createRoomBtn").onclick=()=>createRoom({silent:false,tab:"searchPanel",stayOnHome:false}).catch(()=>{});
 $("tvBtn").onclick=()=>document.body.classList.toggle("tv",isAdmin);
 $("tvExitBtn").onclick=()=>{document.body.classList.remove("tv");updateAdminUI();};
 $("hostModeBtn").onclick=()=>{document.body.classList.remove("tv");setHostMode(true);};
@@ -1261,14 +1269,14 @@ $("switchRoomForm").onsubmit=e=>{
   const target=raw.includes("#")?raw.split("#").pop().trim():raw;
   if(!/^[A-Za-z0-9_-]+$/.test(target))return toast("รหัสห้องไม่ถูกต้อง");
   location.hash=target;
-  enterRoom(target,"queuePanel");
+  enterRoom(target,"queuePanel",false);
 };
 $("prevBtn").onclick=playPreviousSong;
 $("playBtn").onclick=togglePlay;
 $("nextBtn").onclick=finishCurrent;
 $("tapPlayBtn").onclick=tapPlay;
 $("djBtn").onclick=toggleDjQuick;
-$("clearBtn").onclick=async()=>{if(isAdmin&&confirm("ล้างคิวทั้งหมด?")){await write(roomId,"PATCH",{now:null,queue:null});refresh();}};
+$("clearBtn").onclick=async()=>{if(isAdmin&&confirm("ล้างคิวทั้งหมด?")){try{await write(roomId,"PATCH",{now:null,queue:null});refresh();}catch(e){toast("ล้างคิวไม่สำเร็จ");}}};
 $("copyLinkBtn").onclick=()=>navigator.clipboard?.writeText(shareUrl()).then(()=>toast("คัดลอกลิงก์แล้ว"));
 $("adminBtn").onclick=()=>{
   if(!isAdmin){setHostMode(true);return;}
@@ -1287,10 +1295,12 @@ $("settingsForm").onsubmit=async e=>{
     djInterrupt:$("setInterrupt").checked
   };
   djWaitUntil=0;
-  await write(`${roomId}/settings`,"PATCH",nextSettings);
-  $("settingsModal").classList.add("hidden");
-  toast("บันทึกการตั้งค่าแล้ว");
-  await refresh();
+  try{
+    await write(`${roomId}/settings`,"PATCH",nextSettings);
+    $("settingsModal").classList.add("hidden");
+    toast("บันทึกการตั้งค่าแล้ว");
+    await refresh();
+  }catch(e){toast("บันทึกไม่สำเร็จ");}
 };
 $("settingsCloseBtn").onclick=()=>$("settingsModal").classList.add("hidden");
 $("logoutBtn").onclick=()=>{$("settingsModal").classList.add("hidden");setHostMode(false);};
@@ -1348,8 +1358,8 @@ $("recommendGrid").onclick=e=>{
   if(card)addSong(Number(card.dataset.recommendAdd),card,recommendationTracks);
 };
 $("queueList").onclick=async e=>{
-  const del=e.target.closest("[data-del]");if(del&&isAdmin){await write(`${roomId}/queue/${encodeURIComponent(del.dataset.del)}`,"DELETE");return refresh();}
-  const cancel=e.target.closest("[data-cancel]");if(cancel){await write(`${roomId}/queue/${encodeURIComponent(cancel.dataset.cancel)}`,"DELETE");return refresh();}
+  const del=e.target.closest("[data-del]");if(del&&isAdmin){try{await write(`${roomId}/queue/${encodeURIComponent(del.dataset.del)}`,"DELETE");return refresh();}catch(err){return toast("ลบไม่สำเร็จ");}}
+  const cancel=e.target.closest("[data-cancel]");if(cancel){try{await write(`${roomId}/queue/${encodeURIComponent(cancel.dataset.cancel)}`,"DELETE");return refresh();}catch(err){return toast("ยกเลิกไม่สำเร็จ");}}
   const move=e.target.closest("[data-move]");if(move&&isAdmin){const[idx,dir]=move.dataset.move.split(":").map(Number);return moveQueueItem(idx,dir);}
 };
 document.querySelectorAll(".tab").forEach(t=>{t.onclick=()=>showTab(t.dataset.tab);});
@@ -1367,13 +1377,12 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){sync();if
   showView("home");
   if(targetId){
     if(!hashId)location.hash=targetId;
-    enterRoom(targetId,"searchPanel");
-    showView("home");
+    enterRoom(targetId,"searchPanel",true);
   }else{
-    createRoom({silent:true,tab:"searchPanel"}).then(()=>showView("home")).catch(()=>{});
+    createRoom({silent:true,tab:"searchPanel",stayOnHome:true}).catch(()=>{});
   }
 
-  await new Promise(r=>setTimeout(r,3500));
+  await new Promise(r=>setTimeout(r,4800));
   if(roomId){
     showView("room");
     showTab("searchPanel");
